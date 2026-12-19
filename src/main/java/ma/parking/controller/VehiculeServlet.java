@@ -107,7 +107,11 @@ public class VehiculeServlet extends HttpServlet {
     }
 
     private void prepareList(HttpServletRequest req, UserSession user) {
-        Integer ownerId = user.isClient() ? user.getId() : WebUtil.intOrNull(req.getParameter("proprietaire"));
+        // UserSession.getId() est un int : sans Integer.valueOf, la branche
+        // null de intOrNull serait déboxée et provoquerait un NPE.
+        Integer ownerId = user.isClient()
+                ? Integer.valueOf(user.getId())
+                : WebUtil.intOrNull(req.getParameter("proprietaire"));
         req.setAttribute("vehicules", service.search(
                 WebUtil.trimmed(req.getParameter("q")), ownerId,
                 req.getParameter("type")));
