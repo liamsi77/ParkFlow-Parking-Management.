@@ -1,0 +1,46 @@
+<jsp:useBean id="now" class="java.util.Date"/>
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="Menu">
+    <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-menu"/></svg>
+  </button>
+  <div class="topbar-title">
+    <h1><c:out value="${pageTitle}"/></h1>
+    <span class="topbar-date"><fmt:formatDate value="${now}" pattern="EEEE dd MMMM yyyy" /></span>
+  </div>
+  <div class="topbar-actions">
+    <form class="quick-search" action="${ctx}/reservations" method="get" role="search">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-search"/></svg>
+      <input type="search" name="q" placeholder="Rechercher (QR, plaque, client…)" aria-label="Recherche rapide">
+    </form>
+    <a class="icon-btn" href="${ctx}/dashboard" title="Accueil">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-bell"/></svg>
+    </a>
+    <div class="user-chip">
+      <span class="avatar avatar-sm">${app:initials(sessionScope.user.nom, sessionScope.user.prenom)}</span>
+      <span class="user-chip-info">
+        <strong><c:out value="${sessionScope.user.prenom}"/></strong>
+        <em><c:out value="${sessionScope.user.roleLabel}"/></em>
+      </span>
+    </div>
+    <a class="icon-btn icon-btn-danger" href="${ctx}/logout" title="Déconnexion">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-logout"/></svg>
+    </a>
+  </div>
+</header>
+
+<c:if test="${not empty sessionScope.flashSuccess}">
+  <div class="toast toast-success" role="status">
+    <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-check"/></svg>
+    <span><c:out value="${sessionScope.flashSuccess}"/></span>
+    <button class="toast-close" aria-label="Fermer">×</button>
+  </div>
+  <c:remove var="flashSuccess" scope="session"/>
+</c:if>
+<c:if test="${not empty sessionScope.flashError}">
+  <div class="toast toast-error" role="alert">
+    <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-alert"/></svg>
+    <span><c:out value="${sessionScope.flashError}"/></span>
+    <button class="toast-close" aria-label="Fermer">×</button>
+  </div>
+  <c:remove var="flashError" scope="session"/>
+</c:if>
