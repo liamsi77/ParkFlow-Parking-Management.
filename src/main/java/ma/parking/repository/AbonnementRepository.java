@@ -4,7 +4,8 @@ import ma.parking.config.JpaUtil;
 import ma.parking.model.Abonnement;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,32 +19,32 @@ public class AbonnementRepository {
         return JpaUtil.tx(em -> {
             StringBuilder jpql = new StringBuilder(
                     "SELECT a FROM Abonnement a JOIN a.client c JOIN a.parking p WHERE 1=1");
-            List<Object> params = new ArrayList<>();
+            Map<String, Object> params = new LinkedHashMap<>();
             if (q != null && !q.isBlank()) {
                 jpql.append(" AND (LOWER(c.nom) LIKE :q OR LOWER(c.prenom) LIKE :q OR LOWER(c.email) LIKE :q "
                         + "OR LOWER(p.nom) LIKE :q)");
-                params.add("%" + q.trim().toLowerCase() + "%");
+                params.put("q", "%" + q.trim().toLowerCase() + "%");
             }
             if (statut != null && !statut.isBlank()) {
                 jpql.append(" AND a.statut = :statut");
-                params.add(Abonnement.Statut.valueOf(statut));
+                params.put("statut", Abonnement.Statut.valueOf(statut));
             }
             if (type != null && !type.isBlank()) {
                 jpql.append(" AND a.typeAbonnement = :type");
-                params.add(Abonnement.TypeAbonnement.valueOf(type));
+                params.put("type", Abonnement.TypeAbonnement.valueOf(type));
             }
             if (idParking != null) {
                 jpql.append(" AND p.id = :idp");
-                params.add(idParking);
+                params.put("idp", idParking);
             }
             if (viewerId != null) {
                 jpql.append(" AND c.id = :uid");
-                params.add(viewerId);
+                params.put("uid", viewerId);
             }
             jpql.append(" ORDER BY a.dateDebut DESC");
             var query = em.createQuery(jpql.toString(), Abonnement.class);
-            for (int i = 0; i < params.size(); i++) {
-                query.setParameter(i + 1, params.get(i));
+            for (Map.Entry<String, Object> e : params.entrySet()) {
+                query.setParameter(e.getKey(), e.getValue());
             }
             return query.getResultList();
         });

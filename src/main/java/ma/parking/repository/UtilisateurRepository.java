@@ -3,7 +3,8 @@ package ma.parking.repository;
 import ma.parking.config.JpaUtil;
 import ma.parking.model.Utilisateur;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,24 +31,24 @@ public class UtilisateurRepository {
         return JpaUtil.tx(em -> {
             StringBuilder jpql = new StringBuilder(
                     "SELECT u FROM Utilisateur u WHERE 1=1");
-            List<Object> params = new ArrayList<>();
+            Map<String, Object> params = new LinkedHashMap<>();
             if (q != null && !q.isBlank()) {
                 jpql.append(" AND (LOWER(u.nom) LIKE :q OR LOWER(u.prenom) LIKE :q "
                         + "OR LOWER(u.email) LIKE :q OR u.telephone LIKE :q)");
-                params.add("%" + q.trim().toLowerCase() + "%");
+                params.put("q", "%" + q.trim().toLowerCase() + "%");
             }
             if (role != null && !role.isBlank()) {
                 jpql.append(" AND u.role = :role");
-                params.add(Utilisateur.Role.valueOf(role));
+                params.put("role", Utilisateur.Role.valueOf(role));
             }
             if (statut != null && !statut.isBlank()) {
                 jpql.append(" AND u.statut = :statut");
-                params.add(Utilisateur.Statut.valueOf(statut));
+                params.put("statut", Utilisateur.Statut.valueOf(statut));
             }
             jpql.append(" ORDER BY u.dateCreation DESC");
             var query = em.createQuery(jpql.toString(), Utilisateur.class);
-            for (int i = 0; i < params.size(); i++) {
-                query.setParameter(i + 1, params.get(i));
+            for (Map.Entry<String, Object> e : params.entrySet()) {
+                query.setParameter(e.getKey(), e.getValue());
             }
             return query.getResultList();
         });

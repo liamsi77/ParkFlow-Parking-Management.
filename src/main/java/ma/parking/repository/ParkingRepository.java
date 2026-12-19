@@ -3,7 +3,8 @@ package ma.parking.repository;
 import ma.parking.config.JpaUtil;
 import ma.parking.model.Parking;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,19 +23,19 @@ public class ParkingRepository {
     public List<Parking> search(String q, String statut) {
         return JpaUtil.tx(em -> {
             StringBuilder jpql = new StringBuilder("SELECT p FROM Parking p WHERE 1=1");
-            List<Object> params = new ArrayList<>();
+            Map<String, Object> params = new LinkedHashMap<>();
             if (q != null && !q.isBlank()) {
                 jpql.append(" AND (LOWER(p.nom) LIKE :q OR LOWER(p.adresse) LIKE :q OR LOWER(p.ville) LIKE :q)");
-                params.add("%" + q.trim().toLowerCase() + "%");
+                params.put("q", "%" + q.trim().toLowerCase() + "%");
             }
             if (statut != null && !statut.isBlank()) {
                 jpql.append(" AND p.statut = :statut");
-                params.add(Parking.Statut.valueOf(statut));
+                params.put("statut", Parking.Statut.valueOf(statut));
             }
             jpql.append(" ORDER BY p.nom");
             var query = em.createQuery(jpql.toString(), Parking.class);
-            for (int i = 0; i < params.size(); i++) {
-                query.setParameter(i + 1, params.get(i));
+            for (Map.Entry<String, Object> e : params.entrySet()) {
+                query.setParameter(e.getKey(), e.getValue());
             }
             return query.getResultList();
         });

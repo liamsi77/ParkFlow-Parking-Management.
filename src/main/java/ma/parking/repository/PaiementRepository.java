@@ -4,7 +4,8 @@ import ma.parking.config.JpaUtil;
 import ma.parking.model.Paiement;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,24 +37,24 @@ public class PaiementRepository {
         return JpaUtil.tx(em -> {
             StringBuilder jpql = new StringBuilder(
                     "SELECT p FROM Paiement p JOIN p.reservation r JOIN r.client c WHERE 1=1");
-            List<Object> params = new ArrayList<>();
+            Map<String, Object> params = new LinkedHashMap<>();
             if (q != null && !q.isBlank()) {
                 jpql.append(" AND (LOWER(p.referenceTransaction) LIKE :q OR LOWER(r.codeQr) LIKE :q "
                         + "OR LOWER(c.nom) LIKE :q OR LOWER(c.prenom) LIKE :q)");
-                params.add("%" + q.trim().toLowerCase() + "%");
+                params.put("q", "%" + q.trim().toLowerCase() + "%");
             }
             if (statut != null && !statut.isBlank()) {
                 jpql.append(" AND p.statut = :statut");
-                params.add(Paiement.Statut.valueOf(statut));
+                params.put("statut", Paiement.Statut.valueOf(statut));
             }
             if (mode != null && !mode.isBlank()) {
                 jpql.append(" AND p.modePaiement = :mode");
-                params.add(Paiement.ModePaiement.valueOf(mode));
+                params.put("mode", Paiement.ModePaiement.valueOf(mode));
             }
             jpql.append(" ORDER BY p.datePaiement DESC");
             var query = em.createQuery(jpql.toString(), Paiement.class);
-            for (int i = 0; i < params.size(); i++) {
-                query.setParameter(i + 1, params.get(i));
+            for (Map.Entry<String, Object> e : params.entrySet()) {
+                query.setParameter(e.getKey(), e.getValue());
             }
             return query.getResultList();
         });

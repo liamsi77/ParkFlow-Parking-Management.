@@ -3,7 +3,8 @@ package ma.parking.repository;
 import ma.parking.config.JpaUtil;
 import ma.parking.model.Vehicule;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,24 +18,24 @@ public class VehiculeRepository {
         return JpaUtil.tx(em -> {
             StringBuilder jpql = new StringBuilder(
                     "SELECT v FROM Vehicule v JOIN v.proprietaire u WHERE 1=1");
-            List<Object> params = new ArrayList<>();
+            Map<String, Object> params = new LinkedHashMap<>();
             if (q != null && !q.isBlank()) {
                 jpql.append(" AND (LOWER(v.immatriculation) LIKE :q OR LOWER(v.marque) LIKE :q "
                         + "OR LOWER(v.modele) LIKE :q OR LOWER(u.nom) LIKE :q OR LOWER(u.prenom) LIKE :q)");
-                params.add("%" + q.trim().toLowerCase() + "%");
+                params.put("q", "%" + q.trim().toLowerCase() + "%");
             }
             if (idProprietaire != null) {
                 jpql.append(" AND u.id = :uid");
-                params.add(idProprietaire);
+                params.put("uid", idProprietaire);
             }
             if (type != null && !type.isBlank()) {
                 jpql.append(" AND v.typeVehicule = :type");
-                params.add(Vehicule.TypeVehicule.valueOf(type));
+                params.put("type", Vehicule.TypeVehicule.valueOf(type));
             }
             jpql.append(" ORDER BY v.immatriculation");
             var query = em.createQuery(jpql.toString(), Vehicule.class);
-            for (int i = 0; i < params.size(); i++) {
-                query.setParameter(i + 1, params.get(i));
+            for (Map.Entry<String, Object> e : params.entrySet()) {
+                query.setParameter(e.getKey(), e.getValue());
             }
             return query.getResultList();
         });

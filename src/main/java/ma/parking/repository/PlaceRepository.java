@@ -3,7 +3,8 @@ package ma.parking.repository;
 import ma.parking.config.JpaUtil;
 import ma.parking.model.Place;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,27 +18,27 @@ public class PlaceRepository {
         return JpaUtil.tx(em -> {
             StringBuilder jpql = new StringBuilder(
                     "SELECT pl FROM Place pl JOIN pl.parking p WHERE 1=1");
-            List<Object> params = new ArrayList<>();
+            Map<String, Object> params = new LinkedHashMap<>();
             if (q != null && !q.isBlank()) {
                 jpql.append(" AND (LOWER(pl.numeroPlace) LIKE :q OR LOWER(p.nom) LIKE :q)");
-                params.add("%" + q.trim().toLowerCase() + "%");
+                params.put("q", "%" + q.trim().toLowerCase() + "%");
             }
             if (idParking != null) {
                 jpql.append(" AND p.id = :idp");
-                params.add(idParking);
+                params.put("idp", idParking);
             }
             if (type != null && !type.isBlank()) {
                 jpql.append(" AND pl.typePlace = :type");
-                params.add(Place.TypePlace.valueOf(type));
+                params.put("type", Place.TypePlace.valueOf(type));
             }
             if (statut != null && !statut.isBlank()) {
                 jpql.append(" AND pl.statut = :statut");
-                params.add(Place.Statut.valueOf(statut));
+                params.put("statut", Place.Statut.valueOf(statut));
             }
             jpql.append(" ORDER BY p.nom, pl.numeroPlace");
             var query = em.createQuery(jpql.toString(), Place.class);
-            for (int i = 0; i < params.size(); i++) {
-                query.setParameter(i + 1, params.get(i));
+            for (Map.Entry<String, Object> e : params.entrySet()) {
+                query.setParameter(e.getKey(), e.getValue());
             }
             return query.getResultList();
         });

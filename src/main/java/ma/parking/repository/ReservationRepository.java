@@ -3,7 +3,8 @@ package ma.parking.repository;
 import ma.parking.config.JpaUtil;
 import ma.parking.model.Reservation;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,29 +37,29 @@ public class ReservationRepository {
             StringBuilder jpql = new StringBuilder(
                     "SELECT r FROM Reservation r JOIN r.place pl JOIN pl.parking p "
                             + "JOIN r.vehicule v JOIN r.client c WHERE 1=1");
-            List<Object> params = new ArrayList<>();
+            Map<String, Object> params = new LinkedHashMap<>();
             if (q != null && !q.isBlank()) {
                 jpql.append(" AND (LOWER(r.codeQr) LIKE :q OR LOWER(v.immatriculation) LIKE :q "
                         + "OR LOWER(c.nom) LIKE :q OR LOWER(c.prenom) LIKE :q "
                         + "OR LOWER(c.email) LIKE :q OR LOWER(pl.numeroPlace) LIKE :q)");
-                params.add("%" + q.trim().toLowerCase() + "%");
+                params.put("q", "%" + q.trim().toLowerCase() + "%");
             }
             if (statut != null && !statut.isBlank()) {
                 jpql.append(" AND r.statut = :statut");
-                params.add(Reservation.Statut.valueOf(statut));
+                params.put("statut", Reservation.Statut.valueOf(statut));
             }
             if (idParking != null) {
                 jpql.append(" AND p.id = :idp");
-                params.add(idParking);
+                params.put("idp", idParking);
             }
             if (viewerId != null) {
                 jpql.append(" AND c.id = :uid");
-                params.add(viewerId);
+                params.put("uid", viewerId);
             }
             jpql.append(" ORDER BY r.dateReservation DESC");
             var query = em.createQuery(jpql.toString(), Reservation.class);
-            for (int i = 0; i < params.size(); i++) {
-                query.setParameter(i + 1, params.get(i));
+            for (Map.Entry<String, Object> e : params.entrySet()) {
+                query.setParameter(e.getKey(), e.getValue());
             }
             return query.getResultList();
         });

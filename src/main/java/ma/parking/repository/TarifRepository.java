@@ -4,7 +4,9 @@ import ma.parking.config.JpaUtil;
 import ma.parking.model.Tarif;
 
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class TarifRepository {
@@ -33,15 +35,14 @@ public class TarifRepository {
             }
             jpql.append(" ORDER BY p.nom, t.dateDebut DESC");
             var query = em.createQuery(jpql.toString(), Tarif.class);
-            int i = 1;
             if (q != null && !q.isBlank()) {
-                query.setParameter(i++, "%" + q.trim().toLowerCase() + "%");
+                query.setParameter("q", "%" + q.trim().toLowerCase() + "%");
             }
             if (idParking != null) {
-                query.setParameter(i++, idParking);
+                query.setParameter("idp", idParking);
             }
             if (statut != null && !statut.isBlank()) {
-                query.setParameter(i, Tarif.Statut.valueOf(statut));
+                query.setParameter("statut", Tarif.Statut.valueOf(statut));
             }
             return query.getResultList();
         });
