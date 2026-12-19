@@ -69,7 +69,7 @@
                 <span class="avatar">${app:initials(u.nom, u.prenom)}</span>
                 <div>
                   <strong>${u.prenom} ${u.nom}</strong>
-                  <em>Créé le ${app:d(u.dateCreation)}</em>
+                  <em>Créé le ${app:dt(u.dateCreation)}</em>
                 </div>
               </div>
             </td>

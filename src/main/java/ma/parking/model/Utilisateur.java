@@ -153,6 +153,18 @@ public class Utilisateur implements Serializable {
         return prenom + " " + nom;
     }
 
+    /** Libellé français du rôle, utilisé par les vues. */
+    public String getRoleLabel() {
+        if (role == null) {
+            return "—";
+        }
+        return switch (role) {
+            case ADMIN -> "Administrateur";
+            case EMPLOYE -> "Employé";
+            case CLIENT -> "Client";
+        };
+    }
+
     @Override
     public String toString() {
         return "Utilisateur{id=" + id + ", email='" + email + "', role=" + role + "}";
