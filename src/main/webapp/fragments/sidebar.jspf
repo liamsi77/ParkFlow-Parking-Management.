@@ -1,3 +1,5 @@
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="/tags/app" prefix="app" %>
 <aside class="sidebar" id="sidebar">
   <div class="brand">
     <span class="brand-logo">

@@ -1,3 +1,6 @@
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<%@ taglib uri="/tags/app" prefix="app" %>
 <jsp:useBean id="now" class="java.util.Date"/>
 <header class="topbar">
   <button class="icon-btn" id="menuBtn" aria-label="Menu">
