@@ -1,0 +1,227 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
+<c:set var="mode" value="${authMode eq 'register' ? 'register' : 'login'}" />
+<c:set var="safeNextVal" value="${empty next ? '/dashboard' : next}" />
+<c:url var="loginUrl" value="/login">
+  <c:if test="${safeNextVal ne '/dashboard'}">
+    <c:param name="next" value="${safeNextVal}"/>
+  </c:if>
+</c:url>
+<c:url var="registerUrl" value="/inscription">
+  <c:if test="${safeNextVal ne '/dashboard'}">
+    <c:param name="next" value="${safeNextVal}"/>
+  </c:if>
+</c:url>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ParkFlow — Connexion et inscription au système intelligent de gestion de parking">
+<title><c:out value="${mode eq 'register' ? 'Créer un compte' : 'Connexion'}"/> · ParkFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${ctx}/assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='23' font-size='18' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'>P</text></svg>">
+</head>
+<body class="login-body">
+<div class="login-shell">
+
+  <section class="login-hero">
+    <div class="login-hero-inner">
+      <div class="brand brand-lg">
+        <span class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h7a4.5 4.5 0 0 1 0 9H6z"/><path d="M6 13v7"/></svg>
+        </span>
+        <span class="brand-text">ParkFlow<strong>Système de parking</strong></span>
+      </div>
+      <h1>Gérez votre parking<br>en toute sérénité.</h1>
+      <p>Réservations, entrées/sorties, tarification automatique, paiements et statistiques — une plateforme unique pour vos clients et votre équipe.</p>
+      <ul class="login-features">
+        <li><span class="tick">✓</span> Calcul automatique durée &amp; tarif</li>
+        <li><span class="tick">✓</span> QR code sécurisé par réservation</li>
+        <li><span class="tick">✓</span> Tableau de bord temps réel</li>
+        <li><span class="tick">✓</span> Accès sécurisé par rôle</li>
+      </ul>
+    </div>
+    <div class="login-hero-glow"></div>
+  </section>
+
+  <section class="login-form-side">
+    <div class="login-card">
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentification" data-active="<c:out value='${mode}'/>">
+        <span class="auth-tab-indicator" aria-hidden="true"></span>
+        <a href="<c:out value='${loginUrl}'/>"
+           class="auth-tab ${mode eq 'login' ? 'is-active' : ''}"
+           role="tab" id="tab-login"
+           aria-controls="panel-login"
+           aria-selected="${mode eq 'login' ? 'true' : 'false'}"
+           data-auth-switch="login">Connexion</a>
+        <a href="<c:out value='${registerUrl}'/>"
+           class="auth-tab ${mode eq 'register' ? 'is-active' : ''}"
+           role="tab" id="tab-register"
+           aria-controls="panel-register"
+           aria-selected="${mode eq 'register' ? 'true' : 'false'}"
+           data-auth-switch="register">Créer un compte</a>
+      </div>
+
+      <!-- ==================== CONNEXION ==================== -->
+      <div class="auth-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login"
+           <c:if test="${mode eq 'register'}">hidden</c:if>>
+        <h2>Bienvenue</h2>
+        <p class="login-sub">Connectez-vous à votre espace ParkFlow</p>
+
+        <c:if test="${param.inscription eq 'ok'}">
+          <div class="alert alert-success" role="status">
+            <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-check"/></svg>
+            <span>Compte créé avec succès ! Vous pouvez maintenant vous connecter.</span>
+          </div>
+        </c:if>
+
+        <c:if test="${not empty error}">
+          <div class="alert alert-danger" role="alert">
+            <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-alert"/></svg>
+            <span><c:out value="${error}"/></span>
+          </div>
+        </c:if>
+
+        <form method="post" action="${ctx}/login" autocomplete="on">
+          <input type="hidden" name="next" value="<c:out value='${safeNextVal}'/>">
+          <div class="field">
+            <label for="login-email">Adresse email</label>
+            <div class="input-icon">
+              <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-mail"/></svg>
+              <input type="email" id="login-email" name="email" required maxlength="150"
+                     autocomplete="email" placeholder="vous@exemple.com"
+                     value="<c:out value='${email}'/>">
+            </div>
+          </div>
+          <div class="field">
+            <label for="login-password">Mot de passe</label>
+            <div class="input-icon">
+              <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-lock"/></svg>
+              <input type="password" id="login-password" name="mot_de_passe" required
+                     autocomplete="current-password" placeholder="••••••••">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Se connecter</button>
+        </form>
+
+        <p class="auth-switch-hint">
+          Pas encore de compte ?
+          <a href="<c:out value='${registerUrl}'/>" data-auth-switch="register">Créer un compte client</a>
+        </p>
+      </div>
+
+      <!-- ==================== INSCRIPTION CLIENT ==================== -->
+      <div class="auth-panel" id="panel-register" role="tabpanel" aria-labelledby="tab-register"
+           <c:if test="${mode ne 'register'}">hidden</c:if>>
+        <h2>Créer un compte</h2>
+        <p class="login-sub">Inscrivez-vous pour réserver une place en ligne</p>
+
+        <c:if test="${not empty errors}">
+          <div class="alert alert-danger" role="alert">
+            <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-alert"/></svg>
+            <span>Veuillez corriger les champs indiqués ci-dessous.</span>
+          </div>
+        </c:if>
+
+        <form method="post" action="${ctx}/inscription" autocomplete="off" novalidate>
+          <input type="hidden" name="next" value="<c:out value='${safeNextVal}'/>">
+
+          <div class="field ${not empty errors.nom_complet ? 'has-error' : ''}">
+            <label for="reg-nom-complet">Nom complet</label>
+            <div class="input-icon">
+              <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-user"/></svg>
+              <input type="text" id="reg-nom-complet" name="nom_complet" required maxlength="100"
+                     autocomplete="name" placeholder="Prénom Nom"
+                     value="<c:out value='${form.nomComplet}'/>">
+            </div>
+            <c:if test="${not empty errors.nom_complet}">
+              <span class="field-error"><c:out value="${errors.nom_complet}"/></span>
+            </c:if>
+          </div>
+
+          <div class="auth-row-2">
+            <div class="field ${not empty errors.email ? 'has-error' : ''}">
+              <label for="reg-email">Adresse email</label>
+              <div class="input-icon">
+                <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-mail"/></svg>
+                <input type="email" id="reg-email" name="email" required maxlength="150"
+                       autocomplete="email" placeholder="vous@exemple.com"
+                       value="<c:out value='${form.email}'/>">
+              </div>
+              <c:if test="${not empty errors.email}">
+                <span class="field-error"><c:out value="${errors.email}"/></span>
+              </c:if>
+            </div>
+
+            <div class="field ${not empty errors.telephone ? 'has-error' : ''}">
+              <label for="reg-telephone">Téléphone</label>
+              <div class="input-icon">
+                <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-phone"/></svg>
+                <input type="tel" id="reg-telephone" name="telephone" required maxlength="20"
+                       autocomplete="tel" placeholder="06 12 34 56 78"
+                       value="<c:out value='${form.telephone}'/>">
+              </div>
+              <c:if test="${not empty errors.telephone}">
+                <span class="field-error"><c:out value="${errors.telephone}"/></span>
+              </c:if>
+            </div>
+          </div>
+
+          <div class="field ${not empty errors.mot_de_passe ? 'has-error' : ''}">
+            <label for="reg-password">Mot de passe</label>
+            <div class="input-icon">
+              <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-lock"/></svg>
+              <input type="password" id="reg-password" name="mot_de_passe" required
+                     minlength="8" maxlength="100" autocomplete="new-password"
+                     placeholder="Minimum 8 caractères">
+            </div>
+            <ul class="pwd-rules" id="pwdRules" aria-live="polite">
+              <li data-rule="len">8 caractères min.</li>
+              <li data-rule="upper">1 majuscule</li>
+              <li data-rule="digit">1 chiffre</li>
+            </ul>
+            <c:if test="${not empty errors.mot_de_passe}">
+              <span class="field-error"><c:out value="${errors.mot_de_passe}"/></span>
+            </c:if>
+          </div>
+
+          <div class="field ${not empty errors.confirmation ? 'has-error' : ''}">
+            <label for="reg-confirmation">Confirmer le mot de passe</label>
+            <div class="input-icon">
+              <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-lock"/></svg>
+              <input type="password" id="reg-confirmation" name="confirmation" required
+                     minlength="8" maxlength="100" autocomplete="new-password"
+                     placeholder="Répétez le mot de passe">
+            </div>
+            <c:if test="${not empty errors.confirmation}">
+              <span class="field-error"><c:out value="${errors.confirmation}"/></span>
+            </c:if>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Créer mon compte</button>
+
+          <div class="auth-role-note">
+            <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-info"/></svg>
+            <span>L'inscription publique crée exclusivement un compte <strong>Client</strong>. Les comptes Employé et Administrateur sont créés par l'administration.</span>
+          </div>
+        </form>
+
+        <p class="auth-switch-hint">
+          Déjà un compte ?
+          <a href="<c:out value='${loginUrl}'/>" data-auth-switch="login">Se connecter</a>
+        </p>
+      </div>
+
+    </div>
+    <p class="login-footer">© 2026 ParkFlow — Projet Java EE · Jakarta EE 10 · MySQL 8</p>
+  </section>
+</div>
+<script src="${ctx}/assets/js/auth.js"></script>
+</body>
+</html>

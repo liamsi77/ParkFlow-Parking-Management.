@@ -36,15 +36,8 @@ public class AuthServlet extends HttpServlet {
             return;
         }
         req.setAttribute("pageTitle", "Connexion");
-        // Pré-remplissage des démos si ?demo=admin|employe|client
-        String demo = req.getParameter("demo");
-        if (demo != null) {
-            switch (demo) {
-                case "admin" -> req.setAttribute("demoEmail", "anas@gmail.com");
-                case "employe" -> req.setAttribute("demoEmail", "ismail@gmail.com");
-                default -> req.setAttribute("demoEmail", "imad@gmail.com");
-            }
-        }
+        req.setAttribute("authMode", "login");
+        req.setAttribute("next", WebUtil.safeNext(req.getParameter("next")));
         WebUtil.forward("login", req, resp);
     }
 
@@ -53,7 +46,7 @@ public class AuthServlet extends HttpServlet {
             throws ServletException, IOException {
         String email = WebUtil.trimmed(req.getParameter("email"));
         String motDePasse = req.getParameter("mot_de_passe");
-        String next = req.getParameter("next");
+        String next = WebUtil.safeNext(req.getParameter("next"));
 
         try {
             UserSession user = auth.login(email, motDePasse);
@@ -66,12 +59,10 @@ public class AuthServlet extends HttpServlet {
             session.setAttribute(WebUtil.SESSION_USER, user);
             session.setMaxInactiveInterval(30 * 60);
 
-            String cible = (next != null && !next.isBlank() && next.startsWith("/")
-                    && !next.startsWith("//"))
-                    ? next : "/dashboard";
-            resp.sendRedirect(req.getContextPath() + cible);
+            resp.sendRedirect(req.getContextPath() + next);
         } catch (BusinessException e) {
             req.setAttribute("pageTitle", "Connexion");
+            req.setAttribute("authMode", "login");
             req.setAttribute("error", e.getMessage());
             req.setAttribute("email", email);
             req.setAttribute("next", next);

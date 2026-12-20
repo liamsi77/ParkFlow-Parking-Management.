@@ -142,6 +142,7 @@
 </div><!-- /.layout -->
 
 <!-- ============ MODAL ABONNEMENT ============ -->
+<c:if test="${sessionScope.user.role ne 'CLIENT'}">
 <div class="modal-overlay" id="modal-abonnement" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-abonnement-title">
     <div class="modal-head">
@@ -159,10 +160,10 @@
               <option value="">— Choisir —</option>
               <c:forEach var="cu" items="${clientList}">
                 <option value="${cu.id}"
-                        ${edit.client.id eq cu.id or param.id_utilisateur eq cu.id ? 'selected' : ''}>${cu.prenom} ${cu.nom} — ${cu.email}</option>
+                        ${edit.client.id eq cu.id or param.id_utilisateur eq cu.id ? 'selected' : ''}><c:out value="${cu.prenom} ${cu.nom} — ${cu.email}"/></option>
               </c:forEach>
             </select>
-            <c:if test="${not empty errors.id_utilisateur}"><span class="field-error">${errors.id_utilisateur}</span></c:if>
+            <c:if test="${not empty errors.id_utilisateur}"><span class="field-error"><c:out value="${errors.id_utilisateur}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.id_parking ? 'has-error' : ''}">
             <label for="ab-pk">Parking *</label>
@@ -170,10 +171,10 @@
               <option value="">— Choisir —</option>
               <c:forEach var="pk" items="${parkingList}">
                 <option value="${pk.id}"
-                        ${edit.parking.id eq pk.id or param.id_parking eq pk.id ? 'selected' : ''}>${pk.nom}</option>
+                        ${edit.parking.id eq pk.id or param.id_parking eq pk.id ? 'selected' : ''}><c:out value="${pk.nom}"/></option>
               </c:forEach>
             </select>
-            <c:if test="${not empty errors.id_parking}"><span class="field-error">${errors.id_parking}</span></c:if>
+            <c:if test="${not empty errors.id_parking}"><span class="field-error"><c:out value="${errors.id_parking}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.type_abonnement ? 'has-error' : ''}">
             <label for="ab-type">Type *</label>
@@ -183,25 +184,25 @@
               <option value="MENSUEL" ${edit.typeAbonnement.name() eq 'MENSUEL' or param.type_abonnement eq 'MENSUEL' ? 'selected' : ''}>Mensuel (31 jours)</option>
               <option value="ANNUEL" ${edit.typeAbonnement.name() eq 'ANNUEL' or param.type_abonnement eq 'ANNUEL' ? 'selected' : ''}>Annuel (366 jours)</option>
             </select>
-            <c:if test="${not empty errors.type_abonnement}"><span class="field-error">${errors.type_abonnement}</span></c:if>
+            <c:if test="${not empty errors.type_abonnement}"><span class="field-error"><c:out value="${errors.type_abonnement}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.prix ? 'has-error' : ''}">
             <label for="ab-prix">Prix (DH) *</label>
             <input id="ab-prix" type="number" step="0.01" min="0" name="prix" required placeholder="300.00"
                    value="<c:out value='${not empty edit ? edit.prix : param.prix}'/>">
-            <c:if test="${not empty errors.prix}"><span class="field-error">${errors.prix}</span></c:if>
+            <c:if test="${not empty errors.prix}"><span class="field-error"><c:out value="${errors.prix}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.date_debut ? 'has-error' : ''}">
             <label for="ab-dd">Début *</label>
             <input id="ab-dd" type="date" name="date_debut" required
-                   value="${not empty edit ? edit.dateDebut : param.date_debut}">
-            <c:if test="${not empty errors.date_debut}"><span class="field-error">${errors.date_debut}</span></c:if>
+                   value="<c:out value='${not empty edit ? edit.dateDebut : param.date_debut}'/>">
+            <c:if test="${not empty errors.date_debut}"><span class="field-error"><c:out value="${errors.date_debut}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.date_fin ? 'has-error' : ''}">
             <label for="ab-df">Fin *</label>
             <input id="ab-df" type="date" name="date_fin" required
-                   value="${not empty edit ? edit.dateFin : param.date_fin}">
-            <c:if test="${not empty errors.date_fin}"><span class="field-error">${errors.date_fin}</span></c:if>
+                   value="<c:out value='${not empty edit ? edit.dateFin : param.date_fin}'/>">
+            <c:if test="${not empty errors.date_fin}"><span class="field-error"><c:out value="${errors.date_fin}"/></span></c:if>
           </div>
           <div class="field field-full">
             <label for="ab-statut">Statut</label>
@@ -225,6 +226,7 @@
     </form>
   </div>
 </div>
+</c:if>
 
 <script src="${ctx}/assets/js/app.js"></script>
 </body>

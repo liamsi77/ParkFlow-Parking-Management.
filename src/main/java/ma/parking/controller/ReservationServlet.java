@@ -107,15 +107,27 @@ public class ReservationServlet extends HttpServlet {
                     WebUtil.flashOk(req, "Réservation mise à jour.");
                 }
                 case "confirm" -> {
-                    service.confirm(Integer.parseInt(req.getParameter("id")), user);
+                    Integer id = WebUtil.intOrNull(req.getParameter("id"));
+                    if (id == null) {
+                        throw new BusinessException("Réservation non précisée.");
+                    }
+                    service.confirm(id, user);
                     WebUtil.flashOk(req, "Réservation confirmée.");
                 }
                 case "cancel" -> {
-                    service.cancel(Integer.parseInt(req.getParameter("id")), user);
+                    Integer id = WebUtil.intOrNull(req.getParameter("id"));
+                    if (id == null) {
+                        throw new BusinessException("Réservation non précisée.");
+                    }
+                    service.cancel(id, user);
                     WebUtil.flashOk(req, "Réservation annulée — place libérée.");
                 }
                 case "delete" -> {
-                    service.delete(Integer.parseInt(req.getParameter("id")), user);
+                    Integer id = WebUtil.intOrNull(req.getParameter("id"));
+                    if (id == null) {
+                        throw new BusinessException("Réservation non précisée.");
+                    }
+                    service.delete(id, user);
                     WebUtil.flashOk(req, "Réservation supprimée.");
                 }
                 default -> throw new BusinessException("Action inconnue.");

@@ -21,3 +21,5 @@ Thumbs.db
 
 # Logs
 *.log
+src/main/resources/META-INF/persistence.xml
+src/main/resources/META-INF/persistence.local.xml

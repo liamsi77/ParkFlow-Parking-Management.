@@ -43,7 +43,8 @@ public class AbonnementServlet extends HttpServlet {
             Integer id = WebUtil.intOrNull(req.getParameter("id"));
             if (id != null) {
                 Abonnement edit = service.require(id);
-                if (user.isClient() && edit.getClient().getId() != user.getId()) {
+                if (user.isClient() && (edit.getClient() == null
+                        || !Integer.valueOf(user.getId()).equals(edit.getClient().getId()))) {
                     throw new ma.parking.exception.NotFoundException("Abonnement introuvable.");
                 }
                 req.setAttribute("edit", edit);
@@ -77,11 +78,19 @@ public class AbonnementServlet extends HttpServlet {
                     WebUtil.flashOk(req, "Abonnement mis à jour.");
                 }
                 case "cancel" -> {
-                    service.cancel(Integer.parseInt(req.getParameter("id")));
+                    Integer cancelId = WebUtil.intOrNull(req.getParameter("id"));
+                    if (cancelId == null) {
+                        throw new BusinessException("Abonnement non précisé.");
+                    }
+                    service.cancel(cancelId);
                     WebUtil.flashOk(req, "Abonnement annulé.");
                 }
                 case "delete" -> {
-                    service.delete(Integer.parseInt(req.getParameter("id")));
+                    Integer deleteId = WebUtil.intOrNull(req.getParameter("id"));
+                    if (deleteId == null) {
+                        throw new BusinessException("Abonnement non précisé.");
+                    }
+                    service.delete(deleteId);
                     WebUtil.flashOk(req, "Abonnement supprimé.");
                 }
                 default -> throw new BusinessException("Action inconnue.");
@@ -109,7 +118,8 @@ public class AbonnementServlet extends HttpServlet {
                 req.getParameter("statut"),
                 req.getParameter("type"),
                 idParking, user));
-        req.setAttribute("clientList", users.search(null, "CLIENT", "ACTIF"));
+        req.setAttribute("clientList", user.isClient()
+                ? java.util.List.of() : users.search(null, "CLIENT", "ACTIF"));
         req.setAttribute("parkingList", parkings.findAll());
         req.setAttribute("q", req.getParameter("q"));
         req.setAttribute("filtreStatut", req.getParameter("statut"));

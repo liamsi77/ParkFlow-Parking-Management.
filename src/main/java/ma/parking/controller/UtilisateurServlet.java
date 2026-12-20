@@ -35,8 +35,8 @@ public class UtilisateurServlet extends HttpServlet {
             req.setAttribute("openModal", "modal-utilisateur");
             req.setAttribute("formMode", "new");
         } else if ("edit".equals(action)) {
-            int id = WebUtil.intOrNull(req.getParameter("id")) == null ? -1
-                    : Integer.parseInt(req.getParameter("id"));
+            Integer idParam = WebUtil.intOrNull(req.getParameter("id"));
+            int id = idParam == null ? -1 : idParam;
             Utilisateur edit = service.require(id);
             req.setAttribute("edit", edit);
             prepareList(req);
@@ -66,7 +66,11 @@ public class UtilisateurServlet extends HttpServlet {
                     WebUtil.flashOk(req, "Utilisateur mis à jour.");
                 }
                 case "delete" -> {
-                    service.delete(Integer.parseInt(req.getParameter("id")), user.getId());
+                    Integer deleteId = WebUtil.intOrNull(req.getParameter("id"));
+                    if (deleteId == null) {
+                        throw new ma.parking.exception.BusinessException("Utilisateur non précisé.");
+                    }
+                    service.delete(deleteId, user.getId());
                     WebUtil.flashOk(req, "Utilisateur supprimé.");
                 }
                 default -> throw new ma.parking.exception.BusinessException("Action inconnue.");

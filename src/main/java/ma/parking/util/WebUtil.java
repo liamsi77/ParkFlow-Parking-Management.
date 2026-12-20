@@ -52,6 +52,32 @@ public final class WebUtil {
         req.getSession(true).setAttribute(FLASH_ERR, message);
     }
 
+    /**
+     * Chemin de retour après connexion : n'accepte que des chemins internes
+     * (« / » suivi d'un caractère autre que « / » et sans antislash ni caractères
+     * de contrôle), et refuse les boucles vers /login, /logout ou /inscription.
+     */
+    public static String safeNext(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "/dashboard";
+        }
+        String candidate = raw.trim();
+        if (!candidate.startsWith("/") || candidate.startsWith("//")
+                || candidate.indexOf('\\') >= 0
+                || candidate.indexOf('\r') >= 0
+                || candidate.indexOf('\n') >= 0
+                || candidate.indexOf('\0') >= 0) {
+            return "/dashboard";
+        }
+        int q = candidate.indexOf('?');
+        String pathOnly = q >= 0 ? candidate.substring(0, q) : candidate;
+        if ("/login".equals(pathOnly) || "/logout".equals(pathOnly)
+                || "/inscription".equals(pathOnly)) {
+            return "/dashboard";
+        }
+        return candidate;
+    }
+
     /** Paramètre entier obligatoire (sinon erreur de validation sur le champ). */
     public static int intParam(HttpServletRequest req, String field, Map<String, String> errors) {
         String raw = req.getParameter(field);

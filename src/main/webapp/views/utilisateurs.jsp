@@ -68,26 +68,26 @@
               <div class="cell-user">
                 <span class="avatar">${app:initials(u.nom, u.prenom)}</span>
                 <div>
-                  <strong>${u.prenom} ${u.nom}</strong>
+                  <strong><c:out value="${u.prenom}"/> <c:out value="${u.nom}"/></strong>
                   <em>Créé le ${app:dt(u.dateCreation)}</em>
                 </div>
               </div>
             </td>
-            <td>${u.email}</td>
-            <td>${empty u.telephone ? '—' : u.telephone}</td>
-            <td><span class="badge ${u.role.name() eq 'ADMIN' ? 'badge-purple' : u.role.name() eq 'EMPLOYE' ? 'badge-info' : 'badge-muted'}">${u.roleLabel}</span></td>
+            <td><c:out value="${u.email}"/></td>
+            <td><c:out value="${empty u.telephone ? '—' : u.telephone}"/></td>
+            <td><span class="badge ${u.role.name() eq 'ADMIN' ? 'badge-purple' : u.role.name() eq 'EMPLOYE' ? 'badge-info' : 'badge-muted'}"><c:out value="${u.roleLabel}"/></span></td>
             <td><span class="${app:badge(u.statut.name())}">${u.statut.name() eq 'ACTIF' ? 'Actif' : 'Inactif'}</span></td>
             <td class="actions">
               <button class="icon-btn icon-btn-sm" title="Modifier"
                       data-open="modal-utilisateur" data-mode="edit" data-id="${u.id}"
-                      data-nom="${u.nom}" data-prenom="${u.prenom}" data-email="${u.email}"
-                      data-telephone="${u.telephone}" data-role="${u.role.name()}"
-                      data-statut="${u.statut.name()}">
+                      data-nom="<c:out value='${u.nom}'/>" data-prenom="<c:out value='${u.prenom}'/>"
+                      data-email="<c:out value='${u.email}'/>" data-telephone="<c:out value='${u.telephone}'/>"
+                      data-role="${u.role.name()}" data-statut="${u.statut.name()}">
                 <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-edit"/></svg>
               </button>
               <c:if test="${u.id ne currentUserId}">
                 <form class="inline-form" method="post" action="${ctx}/utilisateurs"
-                      data-confirm="Supprimer définitivement l'utilisateur « ${u.prenom} ${u.nom} » ?">
+                      data-confirm="Supprimer définitivement l'utilisateur « <c:out value='${u.prenom} ${u.nom}'/> » ?">
                   <input type="hidden" name="action" value="delete">
                   <input type="hidden" name="id" value="${u.id}">
                   <button class="icon-btn icon-btn-sm icon-btn-danger" title="Supprimer" type="submit">
@@ -129,27 +129,27 @@
         <div class="form-grid">
           <div class="field ${not empty errors.nom ? 'has-error' : ''}">
             <label for="u-nom">Nom *</label>
-            <input id="u-nom" name="nom" required maxlength="80" placeholder="El Mansouri"
+            <input id="u-nom" name="nom" required maxlength="100" placeholder="El Mansouri"
                    value="<c:out value='${not empty edit ? edit.nom : param.nom}'/>">
-            <c:if test="${not empty errors.nom}"><span class="field-error">${errors.nom}</span></c:if>
+            <c:if test="${not empty errors.nom}"><span class="field-error"><c:out value="${errors.nom}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.prenom ? 'has-error' : ''}">
             <label for="u-prenom">Prénom *</label>
-            <input id="u-prenom" name="prenom" required maxlength="80" placeholder="Anas"
+            <input id="u-prenom" name="prenom" required maxlength="100" placeholder="Anas"
                    value="<c:out value='${not empty edit ? edit.prenom : param.prenom}'/>">
-            <c:if test="${not empty errors.prenom}"><span class="field-error">${errors.prenom}</span></c:if>
+            <c:if test="${not empty errors.prenom}"><span class="field-error"><c:out value="${errors.prenom}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.email ? 'has-error' : ''}">
             <label for="u-email">Email *</label>
-            <input id="u-email" type="email" name="email" required maxlength="150" placeholder="anas@gmail.com"
+            <input id="u-email" type="email" name="email" required maxlength="150" placeholder="utilisateur@exemple.com"
                    value="<c:out value='${not empty edit ? edit.email : param.email}'/>">
-            <c:if test="${not empty errors.email}"><span class="field-error">${errors.email}</span></c:if>
+            <c:if test="${not empty errors.email}"><span class="field-error"><c:out value="${errors.email}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.telephone ? 'has-error' : ''}">
             <label for="u-tel">Téléphone</label>
             <input id="u-tel" name="telephone" maxlength="20" placeholder="06 12 34 56 78"
                    value="<c:out value='${not empty edit ? edit.telephone : param.telephone}'/>">
-            <c:if test="${not empty errors.telephone}"><span class="field-error">${errors.telephone}</span></c:if>
+            <c:if test="${not empty errors.telephone}"><span class="field-error"><c:out value="${errors.telephone}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.role ? 'has-error' : ''}">
             <label for="u-role">Rôle *</label>
@@ -159,7 +159,7 @@
               <option value="EMPLOYE" ${edit.role.name() eq 'EMPLOYE' or param.role eq 'EMPLOYE' ? 'selected' : ''}>Employé</option>
               <option value="CLIENT" ${edit.role.name() eq 'CLIENT' or param.role eq 'CLIENT' ? 'selected' : ''}>Client</option>
             </select>
-            <c:if test="${not empty errors.role}"><span class="field-error">${errors.role}</span></c:if>
+            <c:if test="${not empty errors.role}"><span class="field-error"><c:out value="${errors.role}"/></span></c:if>
           </div>
           <div class="field ${not empty errors.statut ? 'has-error' : ''}">
             <label for="u-statut">Statut</label>
@@ -168,11 +168,11 @@
               <option value="INACTIF" ${edit.statut.name() eq 'INACTIF' or param.statut eq 'INACTIF' ? 'selected' : ''}>Inactif</option>
             </select>
           </div>
-          <div class="field field-full ${not empty errors.motDePasse ? 'has-error' : ''}">
+          <div class="field field-full ${not empty errors.mot_de_passe ? 'has-error' : ''}">
             <label for="u-mdp">Mot de passe <span data-pwd-hint hidden>(laisser vide pour ne pas changer)</span><span data-pwd-req>*</span></label>
-            <input id="u-mdp" type="password" name="mot_de_passe" autocomplete="new-password" minlength="8"
+            <input id="u-mdp" type="password" name="mot_de_passe" autocomplete="new-password" minlength="8" maxlength="100"
                    placeholder="8 caractères minimum, une majuscule et un chiffre">
-            <c:if test="${not empty errors.motDePasse}"><span class="field-error">${errors.motDePasse}</span></c:if>
+            <c:if test="${not empty errors.mot_de_passe}"><span class="field-error"><c:out value="${errors.mot_de_passe}"/></span></c:if>
           </div>
         </div>
       </div>

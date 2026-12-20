@@ -24,7 +24,7 @@
             <property name="jakarta.persistence.jdbc.url"
                       value="jdbc:mysql://localhost:3306/parking_db?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;characterEncoding=UTF-8"/>
             <property name="jakarta.persistence.jdbc.user" value="root"/>
-            <property name="jakarta.persistence.jdbc.password" value="123456"/>
+            <property name="jakarta.persistence.jdbc.password" value="YOUR_MYSQL_PASSWORD"/>
 
             <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
             <!-- Le schéma existe déjà : jamais de génération/suppression -->

@@ -67,11 +67,19 @@ public class PaiementServlet extends HttpServlet {
                     WebUtil.flashOk(req, "Paiement enregistré.");
                 }
                 case "rembourser" -> {
-                    service.rembourser(Integer.parseInt(req.getParameter("id")));
+                    Integer id = WebUtil.intOrNull(req.getParameter("id"));
+                    if (id == null) {
+                        throw new BusinessException("Paiement non précisé.");
+                    }
+                    service.rembourser(id);
                     WebUtil.flashOk(req, "Paiement remboursé — statut de la réservation recalculé.");
                 }
                 case "refuser" -> {
-                    service.refuser(Integer.parseInt(req.getParameter("id")));
+                    Integer id = WebUtil.intOrNull(req.getParameter("id"));
+                    if (id == null) {
+                        throw new BusinessException("Paiement non précisé.");
+                    }
+                    service.refuser(id);
                     WebUtil.flashOk(req, "Paiement refusé.");
                 }
                 default -> throw new BusinessException("Action inconnue.");

@@ -2,6 +2,7 @@ package ma.parking.dto;
 
 import jakarta.servlet.http.HttpServletRequest;
 import ma.parking.util.Parse;
+import ma.parking.util.PasswordUtil;
 import ma.parking.util.WebUtil;
 
 import java.util.Set;
@@ -33,7 +34,9 @@ public class UtilisateurForm extends Form {
         if (f.telephone != null && !f.telephone.matches("^[0-9+(). -]{6,20}$")) {
             f.errors.put("telephone", "Téléphone invalide (6 à 20 caractères).");
         }
-        f.motDePasse = Parse.str(req, "mot_de_passe");
+        // Ne pas rogner (trim) les mots de passe.
+        String rawPwd = req.getParameter("mot_de_passe");
+        f.motDePasse = (rawPwd == null || rawPwd.isEmpty()) ? null : rawPwd;
         f.role = Parse.str(req, "role");
         f.statut = Parse.str(req, "statut");
 
@@ -43,11 +46,16 @@ public class UtilisateurForm extends Form {
         if (f.statut == null || !STATUTS.contains(f.statut)) {
             f.statut = "ACTIF";
         }
-        if (f.id == null && (f.motDePasse == null || f.motDePasse.length() < 6)) {
-            f.errors.put("mot_de_passe", "Mot de passe requis (6 caractères minimum).");
-        }
-        if (f.motDePasse != null && !f.motDePasse.isEmpty() && f.motDePasse.length() < 6) {
-            f.errors.put("mot_de_passe", "Le mot de passe doit contenir au moins 6 caractères.");
+        if (f.id == null) {
+            String pwdError = PasswordUtil.validatePolicy(f.motDePasse);
+            if (pwdError != null) {
+                f.errors.put("mot_de_passe", pwdError);
+            }
+        } else if (f.motDePasse != null) {
+            String pwdError = PasswordUtil.validatePolicy(f.motDePasse);
+            if (pwdError != null) {
+                f.errors.put("mot_de_passe", pwdError);
+            }
         }
         return f;
     }

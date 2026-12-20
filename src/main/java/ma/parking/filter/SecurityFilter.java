@@ -49,6 +49,7 @@ public class SecurityFilter implements Filter {
     /** Chemins accessibles sans connexion. */
     private static boolean isPublic(String path) {
         return path.equals("/login")
+                || path.equals("/inscription")
                 || path.startsWith("/assets/")
                 || path.equals("/favicon.ico")
                 || path.equals("/index.jsp");
@@ -102,6 +103,12 @@ public class SecurityFilter implements Filter {
         // 3. Autorisation par rôle
         Set<UtilisateurRole> allowed = allowedRoles(path);
         if (allowed != null && !allowed.contains(UtilisateurRole.valueOf(user.getRole().name()))) {
+            if (path.startsWith("/api/")) {
+                resp.setStatus(403);
+                resp.setContentType("application/json;charset=UTF-8");
+                resp.getWriter().write("{\"error\":\"Accès refusé\",\"status\":403}");
+                return;
+            }
             resp.setStatus(403);
             req.setAttribute("errorStatus", 403);
             req.setAttribute("errorMessage", "Votre rôle ("

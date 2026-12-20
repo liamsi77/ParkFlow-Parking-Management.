@@ -565,7 +565,8 @@ code, .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; f
   font-size: 14px; font-weight: 500; margin-bottom: 18px;
 }
 .alert-danger { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
-.alert .ic { width: 18px; height: 18px; }
+.alert-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.alert .ic { width: 18px; height: 18px; flex: none; }
 
 .info-strip {
   display: flex; align-items: flex-start; gap: 10px;
@@ -714,14 +715,17 @@ code, .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; f
 
 .login-body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(1000px 520px at 10% 0%, rgba(99, 102, 241, .10), transparent 60%),
+    radial-gradient(900px 500px at 90% 100%, rgba(139, 92, 246, .10), transparent 60%),
+    var(--bg);
   display: grid; place-items: center;
   min-height: 100vh;
 }
 .login-shell {
-  display: grid; grid-template-columns: 1.05fr .95fr;
-  width: min(1080px, 100%); min-height: 640px;
-  margin: 30px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  width: min(1100px, calc(100% - 32px)); min-height: 680px;
+  margin: 28px auto;
   background: #fff;
   border-radius: 26px;
   overflow: hidden;
@@ -732,8 +736,9 @@ code, .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; f
   position: relative;
   padding: 54px;
   background:
-    radial-gradient(900px 500px at 110% -10%, rgba(16, 185, 129, .35), transparent 55%),
-    linear-gradient(150deg, #171d3d 0%, #101536 45%, #1b1350 100%);
+    radial-gradient(900px 500px at 110% -10%, rgba(139, 92, 246, .38), transparent 58%),
+    radial-gradient(700px 420px at -10% 110%, rgba(79, 70, 229, .40), transparent 60%),
+    linear-gradient(155deg, #0f172a 0%, #171d45 48%, #2e1a6b 100%);
   color: #cbd5e1;
   display: flex; align-items: center;
   overflow: hidden;
@@ -741,14 +746,14 @@ code, .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; f
 .login-hero-inner { position: relative; z-index: 2; }
 .login-hero .brand { padding: 0 0 30px; }
 .login-hero h1 { color: #fff; font-size: 36px; line-height: 1.2; margin-bottom: 16px; }
-.login-hero p { font-size: 15px; line-height: 1.65; color: #a5addb; max-width: 430px; }
+.login-hero p { font-size: 15px; line-height: 1.65; color: #b8c0ea; max-width: 430px; }
 .login-features { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-direction: column; gap: 11px; }
-.login-features li { display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: #dbe0ff; }
+.login-features li { display: flex; align-items: center; gap: 11px; font-size: 14.5px; color: #e2e6ff; }
 .login-features .tick {
   width: 23px; height: 23px; flex: none;
   display: grid; place-items: center;
   border-radius: 50%;
-  background: rgba(16, 185, 129, .22); color: #34d399;
+  background: rgba(139, 92, 246, .28); color: #c4b5fd;
   font-size: 13px; font-weight: 700;
 }
 .login-hero-glow {
@@ -760,34 +765,121 @@ code, .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; f
 .login-form-side {
   display: flex; flex-direction: column;
   justify-content: center; align-items: center;
-  padding: 44px;
+  padding: 40px 44px;
   background: #fff;
 }
-.login-card { width: 100%; max-width: 380px; }
-.login-card h2 { font-size: 27px; }
-.login-sub { color: var(--text-soft); margin: 6px 0 26px; }
-.login-card .field { margin-bottom: 16px; }
-.login-footer { margin-top: 34px; font-size: 12.5px; color: var(--ink-400); text-align: center; }
+.login-card { width: 100%; max-width: 410px; }
+.login-card h2 { font-size: 26px; }
+.login-sub { color: var(--text-soft); margin: 5px 0 22px; font-size: 14px; }
+.login-card .field { margin-bottom: 14px; }
+.login-footer { margin-top: 26px; font-size: 12.5px; color: var(--ink-400); text-align: center; }
 
-.demo-box {
-  margin-top: 26px; padding: 17px;
-  background: var(--ink-50);
+/* Onglets Connexion / Inscription */
+.auth-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  margin-bottom: 24px;
+  background: var(--ink-100);
   border: 1px solid var(--border);
-  border-radius: 13px;
+  border-radius: 12px;
 }
-.demo-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; color: var(--text-soft); margin-bottom: 11px; }
-.demo-chips { display: flex; flex-direction: column; gap: 8px; }
-.chip {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 9px 13px;
-  background: #fff; border: 1px solid var(--border); border-radius: 9px;
-  font-size: 13px; color: var(--ink-600);
-  transition: border-color .15s, transform .12s;
+.auth-tab-indicator {
+  position: absolute;
+  top: 4px; left: 4px; bottom: 4px;
+  width: calc(50% - 4px);
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--indigo-600), #6d28d9);
+  box-shadow: 0 6px 14px -6px rgba(79, 70, 229, .75);
+  transition: transform .28s cubic-bezier(.22, .61, .36, 1);
+  pointer-events: none;
 }
-.chip:hover { border-color: var(--indigo-500); transform: translateX(3px); text-decoration: none; }
-.chip strong { color: var(--ink-900); font-size: 13px; }
-.demo-pwd { list-style: none; padding: 0; margin: 12px 0 0; font-size: 12.5px; color: var(--text-soft); }
-.demo-pwd code { background: var(--indigo-50); color: var(--indigo-700); padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+.auth-tabs[data-active="register"] .auth-tab-indicator {
+  transform: translateX(100%);
+}
+.auth-tab {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-600);
+  border-radius: 9px;
+  text-decoration: none;
+  transition: color .22s ease;
+}
+.auth-tab:hover { color: var(--ink-900); text-decoration: none; }
+.auth-tab.is-active, .auth-tab.is-active:hover { color: #fff; }
+
+.auth-panel {
+  animation: authFadeIn .28s ease;
+}
+.auth-panel[hidden] { display: none; }
+@keyframes authFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-switch-hint {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+.auth-switch-hint a {
+  font-weight: 600;
+  color: var(--primary);
+}
+.auth-role-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--indigo-50);
+  border: 1px solid var(--indigo-100);
+  color: var(--indigo-700);
+  font-size: 12.2px;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.auth-role-note .ic { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+
+.pwd-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 11.8px;
+  color: var(--ink-500);
+}
+.pwd-rules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color .15s;
+}
+.pwd-rules li::before {
+  content: "";
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--ink-300);
+  transition: background .15s;
+}
+.pwd-rules li.is-ok { color: var(--emerald-600); font-weight: 600; }
+.pwd-rules li.is-ok::before { background: var(--emerald-500); }
+
+.auth-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.input-icon input { width: 100%; }
 
 /* ============================ DÉCOUVERTE DES PARKINGS ===================== */
 
@@ -1027,9 +1119,10 @@ code, .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; f
   .quick-search { display: none; }
   .user-chip-info { display: none; }
 
-  .login-shell { grid-template-columns: 1fr; margin: 16px; min-height: 0; }
-  .login-hero { padding: 40px 34px; }
+  .login-shell { grid-template-columns: 1fr; margin: 16px auto; min-height: 0; }
+  .login-hero { padding: 36px 28px; }
   .login-hero h1 { font-size: 28px; }
+  .login-form-side { padding: 32px 24px; }
 
   .detail-grid { grid-template-columns: 1fr; }
   .quick-actions { grid-template-columns: 1fr; }
@@ -1046,6 +1139,11 @@ code, .mono { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; f
   .parking-stat strong { font-size: 15px; }
   .parking-foot { flex-wrap: wrap; }
   .form-grid { grid-template-columns: 1fr; }
+  .auth-row-2 { grid-template-columns: 1fr; gap: 0; }
+  .login-shell { width: calc(100% - 20px); margin: 10px auto; border-radius: 20px; }
+  .login-hero { padding: 28px 22px; }
+  .login-hero h1 { font-size: 24px; }
+  .login-form-side { padding: 26px 20px; }
   .page-head { flex-direction: column; align-items: stretch; }
   .page-actions .btn { width: 100%; }
   .toolbar { flex-direction: column; align-items: stretch; }

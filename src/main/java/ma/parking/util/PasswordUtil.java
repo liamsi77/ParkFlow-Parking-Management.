@@ -19,8 +19,40 @@ public final class PasswordUtil {
     private static final int ITERATIONS = 120_000;
     private static final int SALT_BYTES = 16;
     private static final int KEY_BITS = 256;
+    private static final int MIN_LENGTH = 8;
 
     private PasswordUtil() {
+    }
+
+    /**
+     * Valide la politique de mot de passe :
+     * au moins 8 caractères, une majuscule et un chiffre (max 100 caractères).
+     * Retourne {@code null} si valide, sinon un message d'erreur en français.
+     */
+    public static String validatePolicy(String password) {
+        if (password == null || password.isEmpty()) {
+            return "Le mot de passe est obligatoire.";
+        }
+        if (password.length() < MIN_LENGTH) {
+            return "Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.";
+        }
+        if (password.length() > 100) {
+            return "Le mot de passe ne doit pas dépasser 100 caractères.";
+        }
+        boolean hasUpper = false;
+        boolean hasDigit = false;
+        for (int i = 0; i < password.length(); i++) {
+            char c = password.charAt(i);
+            if (Character.isUpperCase(c)) {
+                hasUpper = true;
+            } else if (Character.isDigit(c)) {
+                hasDigit = true;
+            }
+        }
+        if (!hasUpper || !hasDigit) {
+            return "Le mot de passe doit contenir au moins 8 caractères, une majuscule et un chiffre.";
+        }
+        return null;
     }
 
     public static String hash(String rawPassword) {

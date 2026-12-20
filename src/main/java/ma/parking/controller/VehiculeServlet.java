@@ -41,7 +41,8 @@ public class VehiculeServlet extends HttpServlet {
             Integer id = WebUtil.intOrNull(req.getParameter("id"));
             if (id != null) {
                 Vehicule edit = service.require(id);
-                if (user.isClient() && edit.getProprietaire().getId() != user.getId()) {
+                if (user.isClient() && (edit.getProprietaire() == null
+                        || !Integer.valueOf(user.getId()).equals(edit.getProprietaire().getId()))) {
                     throw new ma.parking.exception.NotFoundException("Véhicule introuvable.");
                 }
                 req.setAttribute("edit", edit);
@@ -62,14 +63,23 @@ public class VehiculeServlet extends HttpServlet {
         String action = req.getParameter("action");
         VehiculeForm f = VehiculeForm.from(req);
 
-        // Un client ne crée/modifie que ses propres véhicules
-        if (user.isClient() && ("create".equals(action) || "update".equals(action))) {
+        // Un client ne crée/modifie/supprime que ses propres véhicules
+        if (user.isClient() && "create".equals(action)) {
+            f.idProprietaire = user.getId();
+        }
+        if (user.isClient() && "update".equals(action)) {
+            Vehicule existing = f.id == null ? null : service.get(f.id).orElse(null);
+            if (existing == null || existing.getProprietaire() == null
+                    || !Integer.valueOf(user.getId()).equals(existing.getProprietaire().getId())) {
+                throw new BusinessException("Action non autorisée.");
+            }
             f.idProprietaire = user.getId();
         }
         if (user.isClient() && "delete".equals(action)) {
             Integer id = WebUtil.intOrNull(req.getParameter("id"));
             Vehicule v = id == null ? null : service.get(id).orElse(null);
-            if (v == null || v.getProprietaire().getId() != user.getId()) {
+            if (v == null || v.getProprietaire() == null
+                    || !Integer.valueOf(user.getId()).equals(v.getProprietaire().getId())) {
                 throw new BusinessException("Action non autorisée.");
             }
         }
@@ -85,7 +95,11 @@ public class VehiculeServlet extends HttpServlet {
                     WebUtil.flashOk(req, "Véhicule mis à jour.");
                 }
                 case "delete" -> {
-                    service.delete(Integer.parseInt(req.getParameter("id")));
+                    Integer deleteId = WebUtil.intOrNull(req.getParameter("id"));
+                    if (deleteId == null) {
+                        throw new BusinessException("Véhicule non précisé.");
+                    }
+                    service.delete(deleteId);
                     WebUtil.flashOk(req, "Véhicule supprimé.");
                 }
                 default -> throw new BusinessException("Action inconnue.");
@@ -115,7 +129,8 @@ public class VehiculeServlet extends HttpServlet {
         req.setAttribute("vehicules", service.search(
                 WebUtil.trimmed(req.getParameter("q")), ownerId,
                 req.getParameter("type")));
-        req.setAttribute("userList", users.search(null, null, "ACTIF"));
+        req.setAttribute("userList", user.isClient()
+                ? java.util.List.of() : users.search(null, null, "ACTIF"));
         req.setAttribute("q", req.getParameter("q"));
         req.setAttribute("filtreType", req.getParameter("type"));
         req.setAttribute("filtreProprietaire", ownerId);
