@@ -159,4 +159,60 @@ public class ReservationRepository {
                                 + "('EN_ATTENTE','CONFIRMEE','EN_COURS')", Long.class)
                 .getSingleResult());
     }
+
+    /** Nombre de réservations dans un état donné (KPI de tableau de bord). */
+    public long countStatut(Reservation.Statut statut) {
+        return JpaUtil.tx(em -> em.createQuery(
+                        "SELECT COUNT(r) FROM Reservation r WHERE r.statut = :s", Long.class)
+                .setParameter("s", statut)
+                .getSingleResult());
+    }
+
+    /**
+     * Arrivées prévues le jour J : réservations dont l'arrivée est planifiée
+     * ce jour-là et qui ne sont pas encore entrées.
+     */
+    public long countEntreesPrevue(java.time.LocalDate jour) {
+        return JpaUtil.tx(em -> em.createQuery(
+                        "SELECT COUNT(r) FROM Reservation r "
+                                + "WHERE r.entreeReelle IS NULL "
+                                + "AND r.statut IN ('EN_ATTENTE','CONFIRMEE') "
+                                + "AND r.dateDebutPrevue >= :debut AND r.dateDebutPrevue < :fin",
+                        Long.class)
+                .setParameter("debut", jour.atStartOfDay())
+                .setParameter("fin", jour.plusDays(1).atStartOfDay())
+                .getSingleResult());
+    }
+
+    /** Départs prévus le jour J : véhicules garés dont le départ est attendu. */
+    public long countSortiesPrevue(java.time.LocalDate jour) {
+        return JpaUtil.tx(em -> em.createQuery(
+                        "SELECT COUNT(r) FROM Reservation r "
+                                + "WHERE r.statut = 'EN_COURS' "
+                                + "AND r.dateFinPrevue >= :debut AND r.dateFinPrevue < :fin",
+                        Long.class)
+                .setParameter("debut", jour.atStartOfDay())
+                .setParameter("fin", jour.plusDays(1).atStartOfDay())
+                .getSingleResult());
+    }
+
+    /** Les N réservations les plus récentes (activité récente administrateur). */
+    public List<Reservation> findRecentes(int limite) {
+        return JpaUtil.tx(em -> em.createQuery(
+                        "SELECT r FROM Reservation r ORDER BY r.dateReservation DESC",
+                        Reservation.class)
+                .setMaxResults(limite)
+                .getResultList());
+    }
+
+    /** Les N réservations dans un état donné, anciennes d'abord (file de travail). */
+    public List<Reservation> findStatut(Reservation.Statut statut, int limite) {
+        return JpaUtil.tx(em -> em.createQuery(
+                        "SELECT r FROM Reservation r WHERE r.statut = :s "
+                                + "ORDER BY r.dateReservation ASC",
+                        Reservation.class)
+                .setParameter("s", statut)
+                .setMaxResults(limite)
+                .getResultList());
+    }
 }

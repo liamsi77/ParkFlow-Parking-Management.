@@ -4,6 +4,14 @@
 <%@ taglib uri="jakarta.tags.functions" prefix="fn" %>
 <%@ taglib uri="/tags/app" prefix="app" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" scope="request" />
+<%--
+  Locale de la page forcee en francais, portee au niveau de la requete.
+  Sans elle, fmt:parseDate / fmt:formatDate retombent sur
+  request.getLocale(), qui est null des qu'un client n'envoie pas
+  d'en-tete Accept-Language (curl, health-checks) : la page rend alors 500.
+  En scope "request" la valeur survit aux forward et aux fragments inclus.
+--%>
+<fmt:setLocale value="fr_FR" scope="request" />
 <!DOCTYPE html>
 <html lang="fr">
 <head>

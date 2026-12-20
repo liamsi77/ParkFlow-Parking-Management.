@@ -1,0 +1,46 @@
+<%@ taglib uri="jakarta.tags.core" prefix="c" %>
+<%@ taglib uri="/tags/app" prefix="app" %>
+<%-- Layout CLIENT : navigation exclusive à l'espace client. --%>
+<aside class="sidebar sidebar-client" id="sidebar">
+  <div class="brand">
+    <span class="brand-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h7a4.5 4.5 0 0 1 0 9H6z"/><path d="M6 13v7"/></svg>
+    </span>
+    <span class="brand-text">ParkFlow<strong>Espace client</strong></span>
+  </div>
+
+  <nav class="nav">
+    <p class="nav-section">Mon espace</p>
+    <a class="nav-link ${activePage == 'dashboard' ? 'active' : ''}" href="${ctx}/dashboard">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-grid"/></svg>Tableau de bord</a>
+    <a class="nav-link ${activePage == 'decouvrir' ? 'active' : ''}" href="${ctx}/decouvrir">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-building"/></svg>Parkings</a>
+
+    <p class="nav-section">Réservation</p>
+    <a class="nav-link ${activePage == 'reserver' ? 'active' : ''}" href="${ctx}/reservations?action=new">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-plus"/></svg>Réserver une place</a>
+    <a class="nav-link ${activePage == 'reservations' ? 'active' : ''}" href="${ctx}/reservations">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-calendar"/></svg>Mes réservations</a>
+
+    <p class="nav-section">Mon compte</p>
+    <a class="nav-link ${activePage == 'paiements' ? 'active' : ''}" href="${ctx}/paiements">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-card"/></svg>Mes paiements</a>
+    <a class="nav-link ${activePage == 'vehicules' ? 'active' : ''}" href="${ctx}/vehicules">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-car"/></svg>Mes véhicules</a>
+    <a class="nav-link ${activePage == 'abonnements' ? 'active' : ''}" href="${ctx}/abonnements">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-ticket"/></svg>Mes abonnements</a>
+  </nav>
+
+  <div class="sidebar-foot">
+    <div class="sidebar-user">
+      <span class="avatar avatar-sm">${app:initials(sessionScope.user.nom, sessionScope.user.prenom)}</span>
+      <span class="sidebar-user-info">
+        <strong><c:out value="${sessionScope.user.prenom}"/></strong>
+        <em><c:out value="${sessionScope.user.roleLabel}"/></em>
+      </span>
+    </div>
+    <a class="sidebar-logout" href="${ctx}/logout" title="Déconnexion" aria-label="Déconnexion">
+      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-logout"/></svg>
+    </a>
+  </div>
+</aside>

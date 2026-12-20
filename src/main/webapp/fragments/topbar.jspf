@@ -11,10 +11,21 @@
     <span class="topbar-date"><fmt:formatDate value="${now}" pattern="EEEE dd MMMM yyyy" /></span>
   </div>
   <div class="topbar-actions">
-    <form class="quick-search" action="${ctx}/reservations" method="get" role="search">
-      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-search"/></svg>
-      <input type="search" name="q" placeholder="Rechercher (QR, plaque, client…)" aria-label="Recherche rapide">
-    </form>
+    <%-- Recherche rapide : elle pointe vers la page de recherche propre à chaque rôle. --%>
+    <c:choose>
+      <c:when test="${sessionScope.user.role == 'CLIENT'}">
+        <form class="quick-search" action="${ctx}/decouvrir" method="get" role="search">
+          <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-search"/></svg>
+          <input type="search" name="q" placeholder="Rechercher un parking…" aria-label="Rechercher un parking">
+        </form>
+      </c:when>
+      <c:otherwise>
+        <form class="quick-search" action="${ctx}/reservations" method="get" role="search">
+          <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-search"/></svg>
+          <input type="search" name="q" placeholder="Rechercher (QR, plaque, client…)" aria-label="Recherche rapide">
+        </form>
+      </c:otherwise>
+    </c:choose>
     <a class="icon-btn" href="${ctx}/dashboard" title="Accueil">
       <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-bell"/></svg>
     </a>

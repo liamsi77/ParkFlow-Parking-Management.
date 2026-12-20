@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-
 /**
  * Authentification + autorisation (rôle) côté serveur.
  * Aucune page protégée n'est accessible sans session valide,
@@ -42,6 +41,9 @@ public class SecurityFilter implements Filter {
         RULES.put("/qr", ALL);
         RULES.put("/dashboard", ALL);
         RULES.put("/logout", ALL);
+        // Découverte des parkings : exclusivement l'espace client. Le
+        // personnel dispose de la page de gestion /parkings.
+        RULES.put("/decouvrir", Set.of(UtilisateurRole.CLIENT));
     }
 
     /** Chemins accessibles sans connexion. */
@@ -83,13 +85,16 @@ public class SecurityFilter implements Filter {
             return;
         }
 
-        // 2. Les vues JSP ne sont accessibles que par forward depuis un
-        //    contrôleur : une requête directe sur /views/*.jsp contournerait
-        //    les règles de rôle ci-dessous. Les filtres ne s'exécutent que
-        //    sur les dispatch REQUEST (aucun <dispatcher> dans web.xml) :
-        //    ni les forward internes ni la page d'erreur ne sont concernés,
-        //    donc pas de boucle sur /views/error.jsp.
-        if (path.startsWith("/views/")) {
+        // 2. Les vues JSP et les fragments ne sont accessibles que par
+        //    forward / jsp:include depuis un contrôleur : une requête directe
+        //    sur /views/*.jsp ou /fragments/*.jspf contournerait les règles
+        //    de rôle ci-dessous et exposerait le gabarit brut.
+        //    La garde sur le type de dispatch est explicite : elle n'agit que
+        //    sur la requête entrante, jamais sur un forward ni sur l'inclusion
+        //    d'un fragment, donc pas de boucle sur /views/error.jsp ni sur
+        //    les fragments du layout.
+        if (req.getDispatcherType() == DispatcherType.REQUEST
+                && (path.startsWith("/views/") || path.startsWith("/fragments/"))) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }

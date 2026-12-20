@@ -2,6 +2,9 @@ package ma.parking.service;
 
 import ma.parking.dto.UserSession;
 import ma.parking.model.Abonnement;
+import ma.parking.model.Place;
+import ma.parking.model.Reservation;
+import ma.parking.model.Utilisateur;
 import ma.parking.repository.*;
 
 import java.math.BigDecimal;
@@ -27,9 +30,88 @@ public class StatsService {
     private final AbonnementRepository abonnements = new AbonnementRepository();
     private final PaiementRepository paiements = new PaiementRepository();
 
-    /** Tableau de bord complet (ADMIN / EMPLOYE) ou simplifié (CLIENT). */
+    /**
+     * Trois tableaux de bord réellement distincts : le CLIENT gère ses
+     * réservations, l'EMPLOYÉ suit l'activité opérationnelle du jour,
+     * l'ADMIN pilote l'ensemble du système.
+     */
     public Map<String, Object> dashboard(UserSession u) {
-        return u != null && u.isClient() ? clientDashboard(u) : staffDashboard();
+        if (u == null) {
+            return staffDashboard();
+        }
+        if (u.isClient()) {
+            return clientDashboard(u);
+        }
+        return u.isEmploye() ? employeDashboard() : adminDashboard();
+    }
+
+    /** Tableau de bord administrateur : vue d'ensemble du système. */
+    private Map<String, Object> adminDashboard() {
+        Map<String, Object> m = staffDashboard();
+        m.put("profil", "ADMIN");
+        m.put("employes", users.countByRole(Utilisateur.Role.EMPLOYE));
+        m.put("placesLibres", places.countByStatut(Place.Statut.LIBRE));
+        m.put("reservationsAvecSolde", stats.countReservationsAvecSolde());
+        m.put("reservationsRecentes", resumeReservations(reservations.findRecentes(6), 6));
+        return m;
+    }
+
+    /** Tableau de bord employé : arrivées, départs et encaissements du jour. */
+    private Map<String, Object> employeDashboard() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        LocalDate jour = LocalDate.now();
+
+        long placesTotal = stats.placesTotal();
+        long placesOccupees = stats.placesOccupees();
+
+        m.put("profil", "EMPLOYE");
+        m.put("revenueJour", stats.revenueJour());
+        m.put("revenueMois", stats.revenueMois());
+        m.put("entreesJour", stats.entreesJour());
+        m.put("sortiesJour", stats.sortiesJour());
+        m.put("entreesPrevues", reservations.countEntreesPrevue(jour));
+        m.put("sortiesPrevues", reservations.countSortiesPrevue(jour));
+        m.put("vehiculesPresents", reservations.countStatut(Reservation.Statut.EN_COURS));
+        m.put("enAttenteVerification", reservations.countStatut(Reservation.Statut.EN_ATTENTE));
+        m.put("reservationsAvecSolde", stats.countReservationsAvecSolde());
+        m.put("placesTotal", placesTotal);
+        m.put("placesOccupees", placesOccupees);
+        m.put("tauxOccupation", placesTotal == 0 ? 0.0
+                : round1(100.0 * placesOccupees / placesTotal));
+        m.put("reservationsActives", reservations.countActives());
+        m.put("statutsResa", serieStatutsResa());
+        m.put("revenueJours", serieRevenueJours(7));
+        m.put("occupation", serieOccupation());
+        // File de travail : réservations à vérifier, triées du plus ancien au plus récent.
+        m.put("reservationsEnAttente",
+                resumeReservations(reservations.findStatut(Reservation.Statut.EN_ATTENTE, 8), 8));
+        return m;
+    }
+
+    /**
+     * Forme légère d'une réservation pour l'affichage. Jamais l'entité
+     * complète : Gson sérialiserait toutes ses relations EAGER.
+     */
+    private List<Map<String, Object>> resumeReservations(List<Reservation> liste, int limite) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        List<Reservation> bornée = liste.size() > limite ? liste.subList(0, limite) : liste;
+        for (Reservation r : bornée) {
+            Map<String, Object> e = new LinkedHashMap<>();
+            e.put("id", r.getId());
+            e.put("codeQr", r.getCodeQr());
+            e.put("statut", r.getStatut().name());
+            e.put("libelle", libelleStatut(r.getStatut().name()));
+            e.put("debut", r.getDateDebutPrevue() == null ? "" : r.getDateDebutPrevue().toString());
+            e.put("fin", r.getDateFinPrevue() == null ? "" : r.getDateFinPrevue().toString());
+            e.put("montant", r.getMontantTotal());
+            e.put("place", r.getPlace() == null ? "" : r.getPlace().getNumeroPlace());
+            e.put("parking", r.getPlace() == null || r.getPlace().getParking() == null
+                    ? "" : r.getPlace().getParking().getNom());
+            e.put("statutPaiement", r.getStatutPaiement() == null
+                    ? "" : r.getStatutPaiement().name());
+            out.add(e);
+        }
+        return out;
     }
 
     private Map<String, Object> staffDashboard() {
@@ -85,8 +167,18 @@ public class StatsService {
         Optional<Abonnement> abo = abonnements.search(null, "ACTIF", null, null, uid).stream()
                 .findFirst();
 
+        long terminees = mesResas.stream().filter(r ->
+                r.getStatut() == Reservation.Statut.TERMINEE).count();
+        long aVenir = mesResas.stream().filter(r ->
+                (r.getStatut() == Reservation.Statut.CONFIRMEE
+                        || r.getStatut() == Reservation.Statut.EN_ATTENTE)
+                        && r.getDateDebutPrevue() != null
+                        && r.getDateDebutPrevue().isAfter(java.time.LocalDateTime.now())).count();
+
         m.put("mesReservations", mesResas.size());
         m.put("reservationsActives", actives);
+        m.put("reservationsTerminees", terminees);
+        m.put("reservationsAVenir", aVenir);
         m.put("totalDepense", du);
         m.put("monAbonnement", abo.isPresent());
         if (abo.isPresent()) {
@@ -100,7 +192,8 @@ public class StatsService {
 
         m.put("statutsResa", serieStatutsResaClient(uid));
         m.put("revenueMensuel", serieRevenueMensuelClient(uid, 6));
-        m.put("reservationsRecentes", List.of()); // rempli par le contrôleur si besoin
+        // Historique réel du client (le dépôt est déjà trié du plus récent au plus ancien).
+        m.put("reservationsRecentes", resumeReservations(mesResas, 5));
         return m;
     }
 

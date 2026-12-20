@@ -1,62 +1,20 @@
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
-<%@ taglib uri="/tags/app" prefix="app" %>
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <span class="brand-logo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h7a4.5 4.5 0 0 1 0 9H6z"/><path d="M6 13v7"/></svg>
-    </span>
-    <span class="brand-text">ParkFlow<strong>Système de parking</strong></span>
-  </div>
-
-  <nav class="nav">
-    <p class="nav-section">Pilotage</p>
-    <a class="nav-link ${activePage == 'dashboard' ? 'active' : ''}" href="${ctx}/dashboard">
-      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-grid"/></svg>Tableau de bord</a>
-    <c:if test="${sessionScope.user.role ne 'CLIENT'}">
-      <a class="nav-link ${activePage == 'statistiques' ? 'active' : ''}" href="${ctx}/statistiques">
-        <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-chart"/></svg>Statistiques</a>
-    </c:if>
-
-    <p class="nav-section">Exploitation</p>
-    <c:if test="${sessionScope.user.role ne 'CLIENT'}">
-      <a class="nav-link ${activePage == 'parkings' ? 'active' : ''}" href="${ctx}/parkings">
-        <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-building"/></svg>Parkings</a>
-      <a class="nav-link ${activePage == 'places' ? 'active' : ''}" href="${ctx}/places">
-        <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-place"/></svg>Places</a>
-      <a class="nav-link ${activePage == 'tarifs' ? 'active' : ''}" href="${ctx}/tarifs">
-        <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-tag"/></svg>Tarifs</a>
-    </c:if>
-    <a class="nav-link ${activePage == 'vehicules' ? 'active' : ''}" href="${ctx}/vehicules">
-      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-car"/></svg>Véhicules</a>
-    <a class="nav-link ${activePage == 'reservations' ? 'active' : ''}" href="${ctx}/reservations">
-      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-calendar"/></svg>Réservations</a>
-
-    <p class="nav-section">Opérations</p>
-    <a class="nav-link ${activePage == 'entree-sortie' ? 'active' : ''}" href="${ctx}/entree-sortie">
-      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-swap"/></svg>Entrée / Sortie</a>
-    <a class="nav-link ${activePage == 'paiements' ? 'active' : ''}" href="${ctx}/paiements">
-      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-card"/></svg>Paiements</a>
-    <a class="nav-link ${activePage == 'abonnements' ? 'active' : ''}" href="${ctx}/abonnements">
-      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-ticket"/></svg>Abonnements</a>
-
-    <c:if test="${sessionScope.user.role == 'ADMIN'}">
-      <p class="nav-section">Système</p>
-      <a class="nav-link ${activePage == 'utilisateurs' ? 'active' : ''}" href="${ctx}/utilisateurs">
-        <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-users"/></svg>Utilisateurs</a>
-    </c:if>
-  </nav>
-
-  <div class="sidebar-foot">
-    <div class="sidebar-user">
-      <span class="avatar avatar-sm">${app:initials(sessionScope.user.nom, sessionScope.user.prenom)}</span>
-      <span class="sidebar-user-info">
-        <strong><c:out value="${sessionScope.user.prenom}"/></strong>
-        <em><c:out value="${sessionScope.user.roleLabel}"/></em>
-      </span>
-    </div>
-    <a class="sidebar-logout" href="${ctx}/logout" title="Déconnexion">
-      <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-logout"/></svg>
-    </a>
-  </div>
-</aside>
+<%--
+  Résolution du layout : chaque rôle dispose de SA propre barre latérale,
+  définie dans un fragment autonome (sidebar-client / sidebar-employe /
+  sidebar-admin). Seul le routage est commun : aucun menu n'est construit
+  à partir de conditions de rôle ici, les trois interfaces restent
+  structurellement indépendantes.
+--%>
+<c:choose>
+  <c:when test="${sessionScope.user.role == 'ADMIN'}">
+    <jsp:include page="/fragments/sidebar-admin.jspf"/>
+  </c:when>
+  <c:when test="${sessionScope.user.role == 'EMPLOYE'}">
+    <jsp:include page="/fragments/sidebar-employe.jspf"/>
+  </c:when>
+  <c:otherwise>
+    <jsp:include page="/fragments/sidebar-client.jspf"/>
+  </c:otherwise>
+</c:choose>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>

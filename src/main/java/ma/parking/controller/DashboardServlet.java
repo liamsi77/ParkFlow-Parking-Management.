@@ -13,7 +13,10 @@ import ma.parking.util.WebUtil;
 import java.io.IOException;
 import java.util.Map;
 
-/** Tableau de bord (KPI + graphiques). */
+/**
+ * Tableau de bord : une vue réellement distincte par rôle
+ * (client / employé / administrateur).
+ */
 @WebServlet(name = "DashboardServlet", urlPatterns = {"/dashboard"})
 public class DashboardServlet extends HttpServlet {
 
@@ -31,6 +34,12 @@ public class DashboardServlet extends HttpServlet {
         req.setAttribute("stats", data);
         req.setAttribute("statsJson", gson.toJson(data));
         req.setAttribute("isClient", user.isClient());
-        WebUtil.forward("dashboard", req, resp);
+
+        // Trois tableaux de bord indépendants : pas de fichier unique qui
+        // changerait seulement de texte selon le rôle.
+        String vue = user.isAdmin() ? "admin/dashboard"
+                : user.isEmploye() ? "employe/dashboard"
+                : "client/dashboard";
+        WebUtil.forward(vue, req, resp);
     }
 }

@@ -147,4 +147,18 @@ public class StatsRepository {
                         "SELECT COUNT(*) FROM utilisateur WHERE role='CLIENT'")
                 .getSingleResult()).longValue());
     }
+
+    /**
+     * Réservations terminées dont il reste un solde à encaisser :
+     * montant total strictement supérieur à la somme des paiements validés.
+     * Requête native alignée sur le calcul de {@code PaiementService}.
+     */
+    public long countReservationsAvecSolde() {
+        return JpaUtil.tx(em -> ((Number) em.createNativeQuery(
+                        "SELECT COUNT(*) FROM reservation r WHERE r.statut = 'TERMINEE' "
+                                + "AND r.montant_total > COALESCE((" +
+                                "SELECT SUM(p.montant) FROM paiement p "
+                                + "WHERE p.id_reservation = r.id_reservation AND p.statut = 'VALIDE'), 0)")
+                .getSingleResult()).longValue());
+    }
 }
