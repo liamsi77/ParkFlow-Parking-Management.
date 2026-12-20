@@ -135,8 +135,11 @@
         <c:if test="${empty apayer}">
           <div class="info-strip info-strip-warning">
             <svg class="ic"><use href="${ctx}/assets/img/icons.svg#i-info"/></svg>
-            <span>Aucune réservation terminée avec un solde restant. Encaissez une sortie d'abord
-              (module Entrée / Sortie), puis revenez ici.</span>
+            <span><c:out value="${apayerRaison}"/>
+              <c:if test="${apayerSortie}">
+                <a href="${ctx}/entree-sortie">Enregistrer une sortie dans le module Entrée / Sortie →</a>
+              </c:if>
+            </span>
           </div>
         </c:if>
         <div class="form-grid">

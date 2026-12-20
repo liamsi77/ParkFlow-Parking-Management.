@@ -83,7 +83,18 @@ public class SecurityFilter implements Filter {
             return;
         }
 
-        // 2. Autorisation par rôle
+        // 2. Les vues JSP ne sont accessibles que par forward depuis un
+        //    contrôleur : une requête directe sur /views/*.jsp contournerait
+        //    les règles de rôle ci-dessous. Les filtres ne s'exécutent que
+        //    sur les dispatch REQUEST (aucun <dispatcher> dans web.xml) :
+        //    ni les forward internes ni la page d'erreur ne sont concernés,
+        //    donc pas de boucle sur /views/error.jsp.
+        if (path.startsWith("/views/")) {
+            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        // 3. Autorisation par rôle
         Set<UtilisateurRole> allowed = allowedRoles(path);
         if (allowed != null && !allowed.contains(UtilisateurRole.valueOf(user.getRole().name()))) {
             resp.setStatus(403);

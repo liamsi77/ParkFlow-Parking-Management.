@@ -18,7 +18,17 @@ public class PaiementService {
     private final PaiementRepository repo = new PaiementRepository();
 
     public List<Paiement> search(String q, String statut, String mode) {
-        return repo.search(q, statut, mode);
+        return search(q, statut, mode, null);
+    }
+
+    /**
+     * Recherche des paiements, éventuellement limitée à un client :
+     * un CLIENT ne consulte que les paiements de ses réservations.
+     *
+     * @param idClient propriétaire à filtrer, ou {@code null} pour tout le monde
+     */
+    public List<Paiement> search(String q, String statut, String mode, Integer idClient) {
+        return repo.search(q, statut, mode, idClient);
     }
 
     public List<Paiement> findByReservation(int idReservation) {

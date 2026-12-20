@@ -6,9 +6,11 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import ma.parking.dto.UserSession;
 import ma.parking.model.Reservation;
 import ma.parking.repository.ReservationRepository;
 import ma.parking.service.QrCodeService;
+import ma.parking.util.WebUtil;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -29,6 +31,15 @@ public class QrCodeServlet extends HttpServlet {
         }
         Optional<Reservation> opt = repo.findByCodeQr(code.trim());
         if (opt.isEmpty()) {
+            resp.sendError(404, "Réservation introuvable");
+            return;
+        }
+        // Un client ne lit que le QR de ses propres réservations. Le même
+        // code 404 que pour un code inconnu n'épuise pas la présence d'une
+        // ressource appartenant à quelqu'un d'autre.
+        UserSession user = WebUtil.user(req);
+        if (user != null && user.isClient()
+                && !opt.get().getClient().getId().equals(user.getId())) {
             resp.sendError(404, "Réservation introuvable");
             return;
         }

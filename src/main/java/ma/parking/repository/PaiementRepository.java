@@ -34,10 +34,24 @@ public class PaiementRepository {
     }
 
     public List<Paiement> search(String q, String statut, String mode) {
+        return search(q, statut, mode, null);
+    }
+
+    /**
+     * Recherche éventuellement restreinte à un client : un CLIENT ne doit
+     * voir que les paiements de ses propres réservations.
+     *
+     * @param idClient propriétaire à filtrer, ou {@code null} pour tout le monde
+     */
+    public List<Paiement> search(String q, String statut, String mode, Integer idClient) {
         return JpaUtil.tx(em -> {
             StringBuilder jpql = new StringBuilder(
                     "SELECT p FROM Paiement p JOIN p.reservation r JOIN r.client c WHERE 1=1");
             Map<String, Object> params = new LinkedHashMap<>();
+            if (idClient != null) {
+                jpql.append(" AND c.id = :uid");
+                params.put("uid", idClient);
+            }
             if (q != null && !q.isBlank()) {
                 jpql.append(" AND (LOWER(p.referenceTransaction) LIKE :q OR LOWER(r.codeQr) LIKE :q "
                         + "OR LOWER(c.nom) LIKE :q OR LOWER(c.prenom) LIKE :q)");

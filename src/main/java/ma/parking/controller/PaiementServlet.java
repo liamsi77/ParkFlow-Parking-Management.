@@ -37,14 +37,17 @@ public class PaiementServlet extends HttpServlet {
         req.setAttribute("activePage", "paiements");
         req.setAttribute("pageTitle", "Paiements");
 
+        // prepareAPayer() doit s'exécuter à CHAQUE lecture : le bouton
+        // « Nouveau paiement » ouvre la modale côté client (data-open) sans
+        // jamais recharger la page en ?action=new, et aucun lien du projet
+        // n'pointe vers /paiements?action=new. Sans cet appel systématique la
+        // liste des réservations à payer reste vide quoi que dise la base.
         String action = req.getParameter("action");
+        prepareList(req, user);
+        prepareAPayer(req, user);
         if ("new".equals(action)) {
-            prepareList(req, user);
-            prepareAPayer(req, user);
             req.setAttribute("openModal", "modal-paiement");
             req.setAttribute("formMode", "new");
-        } else {
-            prepareList(req, user);
         }
         WebUtil.forward("paiements", req, resp);
     }
@@ -88,10 +91,13 @@ public class PaiementServlet extends HttpServlet {
     }
 
     private void prepareList(HttpServletRequest req, UserSession user) {
+        // Un CLIENT ne consulte que les paiements de ses propres réservations :
+        // sans ce filtre la liste renvoyait les paiements de tous les clients.
         req.setAttribute("paiements", service.search(
                 WebUtil.trimmed(req.getParameter("q")),
                 req.getParameter("statut"),
-                req.getParameter("mode")));
+                req.getParameter("mode"),
+                user.isClient() ? user.getId() : null));
         req.setAttribute("q", req.getParameter("q"));
         req.setAttribute("filtreStatut", req.getParameter("statut"));
         req.setAttribute("filtreMode", req.getParameter("mode"));
@@ -100,14 +106,22 @@ public class PaiementServlet extends HttpServlet {
         }
     }
 
-    /** Réservations terminées avec un solde restant (listes déroulantes de paiement). */
+    /**
+     * Réservations terminées avec un solde restant (liste déroulante de
+     * paiement) et, si cette liste est vide, l'explication exacte du motif.
+     */
     private void prepareAPayer(HttpServletRequest req, UserSession user) {
+        List<Reservation> terminees = reservations.search(null, "TERMINEE", null,
+                user.isClient() ? user.getId() : null);
         List<Map<String, Object>> out = new ArrayList<>();
-        for (Reservation r : reservations.search(null, "TERMINEE", null,
-                user.isClient() ? user.getId() : null)) {
+        int sansMontant = 0;
+        for (Reservation r : terminees) {
             BigDecimal dejaPaye = service.dejaPaye(r.getId());
             BigDecimal reste = r.getMontantTotal().subtract(dejaPaye);
             if (reste.signum() <= 0) {
+                if (r.getMontantTotal().signum() <= 0) {
+                    sansMontant++;
+                }
                 continue;
             }
             out.add(Map.of(
@@ -117,5 +131,25 @@ public class PaiementServlet extends HttpServlet {
                             + reste.toPlainString() + " DH"));
         }
         req.setAttribute("apayer", out);
+        req.setAttribute("apayerRaison", raisonListeVide(terminees.size(), sansMontant));
+        // Le lien « enregistrer une sortie » n'a de sens que pour le personnel.
+        req.setAttribute("apayerSortie", terminees.isEmpty() && !user.isClient());
+    }
+
+    /**
+     * Explique POURQUOI aucune réservation n'est encaissable. Trois causes
+     * réelles et distinctes, plutôt qu'un message unique et faux.
+     */
+    private String raisonListeVide(int nbTerminees, int sansMontant) {
+        if (nbTerminees == 0) {
+            return "Aucune réservation n'est encore terminée : le montant n'est "
+                    + "calculé qu'au moment de la sortie du véhicule.";
+        }
+        if (sansMontant == nbTerminees) {
+            return "Les " + nbTerminees + " réservation(s) terminée(s) sont "
+                    + "gratuites (abonnement actif) : aucun montant à encaisser.";
+        }
+        return "Les " + nbTerminees + " réservation(s) terminée(s) sont "
+                + "entièrement soldées : aucun solde restant à encaisser.";
     }
 }

@@ -68,8 +68,11 @@ public class PlaceService {
         }
         f.check();
 
-        // Une place occupée ne change pas de parking ni ne redevient libre arbitrairement
-        if (pl.isOccupee() && (pl.getParking().getId() != parking.getId()
+        // Une place occupée ne change pas de parking ni ne redevient libre arbitrairement.
+        // Comparaison par equals() : l'autoboxing ne met en cache que les Integer
+        // de -128 à 127, au-delà « != » comparerait des références et refuserait
+        // à tort toute modification d'une place occupée.
+        if (pl.isOccupee() && (!pl.getParking().getId().equals(parking.getId())
                 || Place.Statut.valueOf(f.statut) != Place.Statut.OCCUPEE)) {
             throw new BusinessException("Impossible de modifier une place occupée "
                     + "tant que le véhicule n'est pas sorti.");
