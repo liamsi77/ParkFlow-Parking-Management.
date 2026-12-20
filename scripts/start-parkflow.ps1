@@ -13,6 +13,8 @@
       6. Demarrage de Tomcat
       7. Affichage des logs utiles en cas d'erreur
       8. Verification HTTP de http://localhost:8080/parking/
+      9. Ouverture de http://localhost:8080/parking/ dans Google Chrome
+         (une seule fois : aucun onglet duplique si la page est deja ouverte)
 
     Garanties de securite :
       - Aucun processus Java n'est tue s'il n'appartient pas a ce Tomcat
@@ -261,7 +263,7 @@ if (-not (Test-Path $TomcatHome)) { Stop-Fail "Tomcat introuvable : $TomcatHome 
 if (-not (Test-Path (Join-Path $TomcatHome 'bin\catalina.bat'))) { Stop-Fail "catalina.bat introuvable dans $TomcatHome" }
 
 # --- 1. JDK ----------------------------------------------------------------
-Write-Step '1/7  Recherche d un JDK 17 ou superieur'
+Write-Step '1/8  Recherche d un JDK 17 ou superieur'
 $Jdk = Resolve-Jdk
 if (-not $Jdk) { Stop-Fail 'Aucun JDK 17+ trouve. Installer un JDK ou renseigner tools\tomcat-jdk.txt' }
 $major = Get-JavaMajor $Jdk
@@ -275,13 +277,13 @@ $env:CATALINA_BASE = $TomcatHome
 $env:CATALINA_OPTS = '-Dnet.bytebuddy.experimental=true -Dfile.encoding=UTF-8 -Duser.language=fr -Duser.country=FR'
 
 # --- 2. Maven --------------------------------------------------------------
-Write-Step '2/7  Recherche de Maven'
+Write-Step '2/8  Recherche de Maven'
 $Mvn = Resolve-Maven
 if (-not $Mvn) { Stop-Fail 'Maven introuvable. Verifier tools\maven\apache-maven-3.9.15\bin\mvn.cmd' }
 Write-Ok "Maven : $Mvn"
 
 # --- 3. Arret d une eventuelle instance existante --------------------------
-Write-Step '3/7  Arret du Tomcat du projet si necessaire'
+Write-Step '3/8  Arret du Tomcat du projet si necessaire'
 [void](Stop-ParkflowTomcat)
 if (-not (Wait-PortFree $HttpPort 20)) {
     $foreign = Get-NetTCPConnection -LocalPort $HttpPort -State Listen -ErrorAction SilentlyContinue |
@@ -294,10 +296,10 @@ Write-Ok "port $HttpPort libre"
 
 # --- 4. Build --------------------------------------------------------------
 if ($SkipBuild) {
-    Write-Step '4/7  Build : ignore (-SkipBuild)'
+    Write-Step '4/8  Build : ignore (-SkipBuild)'
     if (-not (Test-Path $WarSource)) { Stop-Fail "-SkipBuild mais $WarSource introuvable" }
 } else {
-    Write-Step '4/7  Build Maven (mvn -B -DskipTests package)'
+    Write-Step '4/8  Build Maven (mvn -B -DskipTests package)'
     & $Mvn -B -DskipTests package
     if ($LASTEXITCODE -ne 0) { Show-StartupErrors; Stop-Fail "mvn package a echoue (code $LASTEXITCODE)" }
     if (-not (Test-Path $WarSource)) { Stop-Fail "mvn termine mais $WarSource introuvable" }
@@ -306,7 +308,7 @@ $buildHash = (Get-FileHash $WarSource -Algorithm MD5 -ErrorAction Stop).Hash
 Write-Ok "target\parking.war genere ($([Math]::Round((Get-Item $WarSource).Length/1KB)) Ko, MD5 $buildHash)"
 
 # --- 5. Deploiement --------------------------------------------------------
-Write-Step '5/7  Deploiement vers tools\tomcat\webapps'
+Write-Step '5/8  Deploiement vers tools\tomcat\webapps'
 $webapps = Join-Path $TomcatHome 'webapps'
 if (-not (Test-Path $webapps)) { New-Item -ItemType Directory -Force -Path $webapps | Out-Null }
 
@@ -323,7 +325,7 @@ if (Test-Path $ExplodedDir) {
 }
 
 # --- 6. Demarrage ----------------------------------------------------------
-Write-Step '6/7  Demarrage de Tomcat'
+Write-Step '6/8  Demarrage de Tomcat'
 $startup = Join-Path $TomcatHome 'bin\startup.bat'
 if (-not (Test-Path $startup)) { Stop-Fail "startup.bat introuvable : $startup" }
 Start-Process -FilePath $startup -WindowStyle Hidden
@@ -352,7 +354,7 @@ if (-not $ready) {
 }
 
 # --- 7. Verification finale ------------------------------------------------
-Write-Step '7/7  Verification HTTP'
+Write-Step '7/8  Verification HTTP'
 try {
     $r = Invoke-WebRequest -Uri $ContextUrl -UseBasicParsing -TimeoutSec 15 -MaximumRedirection 10
     Write-Ok "GET $ContextUrl -> HTTP $($r.StatusCode) ($([Math]::Round($r.RawContentLength/1KB)) Ko)"
@@ -373,6 +375,56 @@ try {
 if (@(Get-TomcatProcess).Count -gt 0) {
     $pidNow = (Get-TomcatProcess | Select-Object -First 1).ProcessId
     Write-Ok "processus Tomcat actif (PID $pidNow)"
+}
+
+# --- 8. Ouverture du navigateur --------------------------------------------
+Write-Step '8/8  Ouverture de Google Chrome'
+
+function Find-Chrome {
+    $candidates = @()
+    try {
+        $ap = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe' -ErrorAction SilentlyContinue
+        if ($ap -and $ap.'(default)') { $candidates += [string]$ap.'(default)' }
+    } catch { }
+    foreach ($base in @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:LOCALAPPDATA)) {
+        if ($base) { $candidates += (Join-Path $base 'Google\Chrome\Application\chrome.exe') }
+    }
+    $onPath = Get-Command -Name 'chrome.exe' -ErrorAction SilentlyContinue
+    if ($onPath -and $onPath.Source) { $candidates += $onPath.Source }
+    foreach ($c in $candidates) {
+        if ($c -and (Test-Path -LiteralPath $c)) { return $c }
+    }
+    return $null
+}
+
+# Un seul onglet : si une instance Chrome porte deja l URL dans sa ligne de
+# commande (lancement precedent effectue par ce script), rien n est ouvert.
+$alreadyShown = $false
+$chromeProcs = @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue)
+foreach ($proc in $chromeProcs) {
+    if ($proc.CommandLine -and
+        $proc.CommandLine.IndexOf($ContextUrl, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+        $alreadyShown = $true
+        break
+    }
+}
+
+if ($alreadyShown) {
+    Write-Ok "Google Chrome ouvre deja $ContextUrl - aucun onglet duplique"
+} else {
+    $chrome = Find-Chrome
+    if (-not $chrome) {
+        Write-Warn2 "Google Chrome introuvable - ouvrez la page manuellement : $ContextUrl"
+    } else {
+        try {
+            # Pas de -Wait : le script se termine sans attendre Chrome et Tomcat
+            # continue de tourner en arriere-plan.
+            Start-Process -FilePath $chrome -ArgumentList $ContextUrl
+            Write-Ok "Google Chrome ouvert sur $ContextUrl"
+        } catch {
+            Write-Warn2 "impossible d ouvrir Google Chrome : $($_.Exception.Message)"
+        }
+    }
 }
 
 Show-RecentLogTail 8
